@@ -10,7 +10,7 @@ import { startTimeTracking } from "./core/stats.js";
 import { state, subscribe } from "./core/storage.js";
 import { streakCount, currentLevel, applyStreakFreeze, syncLessonVocab, takeFreezeNotice } from "./core/progress.js";
 import { lvlLabel } from "./data/curriculum.js";
-import { $, $$, esc, speak, toast, modal } from "./core/ui.js";
+import { $, $$, esc, speak, toast, modal, emptyState } from "./core/ui.js";
 import { L, LANGS, code, flagSVG, setLang } from "./core/lang.js";
 import { renderParcours } from "./views/parcours.js";
 import { updateSide } from "./views/side.js";
@@ -42,6 +42,7 @@ const V = {
   conj: () => import("./views/conjugaison.js"),
   erreurs: () => import("./views/erreurs.js"),
   profil: () => import("./views/profil.js"),
+  onboarding: () => import("./views/onboarding.js"),
   compte: () => import("./views/compte.js"),
   reglages: () => import("./views/reglages.js"),
   amis: () => import("./views/amis.js").then((m) => (amisMod = m)),
@@ -145,9 +146,13 @@ function navDirection(hash) {
 const offline = (err) => {
   // En ligne et la page ne se charge pas : c'est un vrai bug (fichier manquant…) → signalement automatique
   if (navigator.onLine) autoReport(err || "Page indisponible", "chargement de page");
-  app.innerHTML = `<section class="card empty-state"><p class="big-emoji">📶</p><h1 class="h3">Page indisponible hors connexion</h1>
-    <p class="muted">Cette page n'a pas encore été téléchargée sur cet appareil. Reconnectez-vous à Internet puis réessayez.</p>
-    <button class="btn primary" type="button" onclick="location.reload()">Réessayer</button></section>`;
+  app.innerHTML = `<h1 class="sr-only">Page indisponible</h1>${emptyState({ card: true, mood: "sad", title: "Page indisponible hors connexion",
+    text: "Cette page n'a pas encore été téléchargée sur cet appareil. Reconnectez-vous à Internet puis réessayez." })}`;
+  // (bouton ajouté sans attribut onclick : compatible avec la politique de sécurité du contenu)
+  const retry = document.createElement("button");
+  retry.className = "btn primary"; retry.type = "button"; retry.textContent = "Réessayer";
+  retry.addEventListener("click", () => location.reload());
+  app.querySelector(".empty-box")?.append(retry);
 };
 
 async function route() {
@@ -166,7 +171,7 @@ async function route() {
     }
     if (!state.profile) {                              // premier lancement
       document.body.classList.add("onboarding"); updateSide("");
-      const M = await pending(V.profil()); if (n !== nav) return;
+      const M = await pending(V.onboarding()); if (n !== nav) return;
       M.renderOnboarding(app, (dest = "parcours") => { document.body.classList.remove("onboarding"); location.hash = dest; route(); });
       return;
     }

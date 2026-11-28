@@ -1,1 +1,88 @@
-# ...
+# Mise en ligne automatique d'Impara (GitHub Pages)
+# Se déclenche quand src/RELEASE change (envoyé EN DERNIER, après tous les fichiers
+# d'une mise à jour) ou à la main (onglet Actions › Run workflow).
+# Construit le site, vérifie le contenu, le teste dans un vrai navigateur, puis le
+# publie d'un seul bloc : si une étape échoue, l'ancienne version reste en ligne.
+name: Mise en ligne
+on:
+  push:
+    branches: [main]
+    paths: ["src/RELEASE"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      IMPARA_URL: http://localhost:8080/index.html
+      FAIL_DIR: ${{ github.workspace }}/echecs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Dépendances
+        working-directory: src
+        run: npm ci --no-audit --no-fund
+      - name: Construction (avec vérification du contenu)
+        working-directory: src
+        run: node tools/build.mjs --out ../_site
+      - name: Règles du coach
+        working-directory: src
+        run: node test/coach.mjs
+      - name: Audio, anciennes versions et code source
+        run: |
+          cp -r audio _site/audio
+          # Fichiers des versions précédentes : un téléphone qui a encore l'ancienne
+          # page en cache peut toujours charger ses morceaux
+          for f in app-*.js c-*.js s-*.css; do if [ -e "$f" ] && [ ! -e "_site/$f" ]; then cp "$f" _site/; fi; done
+          (cd src && zip -qr ../_site/sources-impara.zip . -x "node_modules/*" "tools/audio/*.json")
+      - name: Navigateur de test
+        working-directory: src
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Serveur local
+        run: |
+          python3 -m http.server 8080 --directory _site >/dev/null 2>&1 &
+          sleep 2
+          mkdir -p echecs
+      - name: Test de fumée (nouvel élève, italien et mandarin)
+        working-directory: src
+        run: node tools/smoke.mjs "$IMPARA_URL"
+      - name: Parcours complets (téléphone et ordinateur)
+        working-directory: src
+        run: |
+          node test/flows.js it 390
+          node test/flows.js zh 1366
+      - name: Accessibilité et pages (clair et sombre)
+        working-directory: src
+        run: |
+          node test/check.js it light 390 --axe
+          node test/check.js zh dark 1366 --axe
+      - name: Captures des tests échoués
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: echecs
+          path: echecs
+          if-no-files-found: ignore
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

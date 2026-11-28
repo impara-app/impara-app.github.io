@@ -4,7 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Impara — apprenez l'italien ou le mandarin de A1 à C2 avec un parcours gamifié, des quiz et un suivi personnalisé.">
-  <meta name="theme-color" content="#c23b32">
+  <meta name="theme-color" content="#1a7f50">
+  <!-- Aperçu quand on partage le lien (WhatsApp, iMessage, réseaux sociaux…) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Impara">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:url" content="https://impara-app.github.io/">
+  <meta property="og:title" content="Impara — Apprenez l'italien ou le mandarin">
+  <meta property="og:description" content="De zéro à la maîtrise (A1 → C2) : mini-leçons, quiz, vraie voix et défis entre amis. Gratuit.">
+  <meta property="og:image" content="https://impara-app.github.io/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Les mascottes Volpina le renard et Bao le panda : « Ciao ! » et « 你好！ »">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Impara — Apprenez l'italien ou le mandarin">
+  <meta name="twitter:description" content="De zéro à la maîtrise (A1 → C2) : mini-leçons, quiz, vraie voix et défis entre amis.">
+  <meta name="twitter:image" content="https://impara-app.github.io/og-image.jpg">
+  <link rel="canonical" href="https://impara-app.github.io/">
   <!-- Thème appliqué avant l'affichage (pas de flash blanc en mode sombre) -->
   <script>
     (function () {
@@ -29,10 +45,20 @@
   <meta name="apple-mobile-web-app-title" content="Impara">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Impara — Apprendre une langue de A1 à C2</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="s-F603FE31.css">
+  <!-- Police de l'interface (Nunito) : hébergée avec le site (css), affichée dès qu'elle arrive ;
+       en attendant, une police de secours aux mêmes proportions évite tout décalage -->
+  <!-- Mandarin seulement : polices des caractères chinois, chargées sans retarder l'affichage
+       (en attendant, l'appareil utilise sa propre police chinoise) -->
+  <script>
+    (function () {
+      if (document.documentElement.getAttribute("data-lang") !== "zh") return;
+      var l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap";
+      document.head.appendChild(l);
+    })();
+  </script>
+  <link rel="stylesheet" href="s-26E11F00.css">
 </head>
 <body>
   <!-- Écran de lancement (retiré dès que l'application est prête) -->
@@ -108,8 +134,8 @@
   <div id="toast-root" aria-live="polite"></div>
   <div id="modal-root"></div>
 
-  <script>(function(){var m={"it": ["c-I5UGVRVH.js", "c-T4YS5RSV.js"], "zh": ["c-373TEW3P.js", "c-7VBSST7I.js", "c-OQFOXATH.js"]},l=document.documentElement.getAttribute("data-lang")||"it";(m[l]||[]).forEach(function(f){var k=document.createElement("link");k.rel="modulepreload";k.href=f;document.head.appendChild(k);});})();</script>
-<link rel="modulepreload" href="c-427Z5ASM.js"><link rel="modulepreload" href="c-4WYFNDBP.js"><link rel="modulepreload" href="c-56TUXIDV.js"><link rel="modulepreload" href="c-7CJWDRQ4.js"><link rel="modulepreload" href="c-CXZH5NN2.js"><link rel="modulepreload" href="c-E6MVXD5Z.js"><link rel="modulepreload" href="c-EDIVJPJP.js"><link rel="modulepreload" href="c-G2U4R6KT.js"><link rel="modulepreload" href="c-JSJXAWAQ.js"><link rel="modulepreload" href="c-KSVDEIRF.js"><link rel="modulepreload" href="c-OFNIMGVW.js"><link rel="modulepreload" href="c-PBVGMHWF.js"><link rel="modulepreload" href="c-QBPHUUDA.js"><link rel="modulepreload" href="c-VSZSJEPM.js"><link rel="modulepreload" href="c-XOFZCMSX.js"><link rel="modulepreload" href="c-XPT4ZPSX.js"><link rel="modulepreload" href="c-ZAQA7L4O.js">
-<script type="module" src="app-STITTNKJ.js"></script>
+  <script>(function(){var m={"it":["c-I5UGVRVH.js","c-T4YS5RSV.js"],"zh":["c-373TEW3P.js","c-7VBSST7I.js","c-OQFOXATH.js"]},l=document.documentElement.getAttribute("data-lang")||"it";(m[l]||[]).forEach(function(f){var k=document.createElement("link");k.rel="modulepreload";k.href=f;document.head.appendChild(k);});})();</script>
+<link rel="modulepreload" href="c-3ACSM3NG.js"><link rel="modulepreload" href="c-3GQVXZCA.js"><link rel="modulepreload" href="c-427Z5ASM.js"><link rel="modulepreload" href="c-6XURG675.js"><link rel="modulepreload" href="c-CF3W3H64.js"><link rel="modulepreload" href="c-E6MVXD5Z.js"><link rel="modulepreload" href="c-ECTNJBJR.js"><link rel="modulepreload" href="c-MSZHS6IA.js"><link rel="modulepreload" href="c-N55DVXJL.js"><link rel="modulepreload" href="c-ND5UPM7D.js"><link rel="modulepreload" href="c-NYATA2P3.js"><link rel="modulepreload" href="c-OJYAL5QE.js"><link rel="modulepreload" href="c-QD5B4VOS.js"><link rel="modulepreload" href="c-QGV3KWZC.js"><link rel="modulepreload" href="c-TWLJCHKO.js"><link rel="modulepreload" href="c-U5KH5FX3.js"><link rel="modulepreload" href="c-VX6UUNQJ.js">
+<script type="module" src="app-AB6ELQKH.js"></script>
 </body>
 </html>

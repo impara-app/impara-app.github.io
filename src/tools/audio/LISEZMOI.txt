@@ -1,0 +1,20 @@
+VOIX NATURELLE D'IMPARA / XUÉXÍ — mode d'emploi
+================================================
+
+1. Installez Python 3 si besoin : https://www.python.org/downloads/
+   (sur Mac, il est souvent déjà là : tapez  python3 --version  dans le Terminal)
+
+2. Ouvrez un Terminal DANS ce dossier, puis installez le module de voix :
+       pip3 install edge-tts
+
+3. (Facultatif) Écoutez d'abord un essai : 3 phrases par langue dans le dossier « essai »
+       python3 generer-audio.py --essai
+
+4. Lancez l'enregistrement complet (environ 20 à 30 minutes, il peut être relancé s'il s'arrête) :
+       python3 generer-audio.py
+
+5. À la fin, un dossier « audio » contient deux sous-dossiers : it et zh.
+   Envoyez-les à Claude (par exemple en compressant le dossier « audio » en .zip).
+
+Autres voix possibles :
+       python3 generer-audio.py --essai --voix-it it-IT-IsabellaNeural --voix-zh zh-CN-XiaoyiNeural

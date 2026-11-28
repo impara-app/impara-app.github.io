@@ -86,7 +86,7 @@ export function renderOnboarding(app, onDone) {
         <span class="ob-mascot" aria-hidden="true">${mascot(s.mood, { size: 120 })}</span>
         ${s.html}
       </div>
-      <div class="ob-dots" role="tablist" aria-label="Écrans de présentation">${S.map((_, k) => `<button type="button" role="tab" aria-selected="${k === slide}" aria-label="Écran ${k + 1} sur ${S.length}" class="${k === slide ? "on" : ""}" data-dot="${k}"></button>`).join("")}</div>
+      <div class="ob-dots" role="group" aria-label="Écrans de présentation">${S.map((_, k) => `<button type="button" ${k === slide ? 'aria-current="step"' : ""} aria-label="Écran ${k + 1} sur ${S.length}" class="${k === slide ? "on" : ""}" data-dot="${k}"></button>`).join("")}</div>
       <div class="ob-actions">
         ${last ? `<button type="button" class="btn primary big" data-try>Essayer 3 questions</button>
           <button type="button" class="btn ghost" data-skip>Créer mon profil directement</button>`

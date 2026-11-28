@@ -20,6 +20,11 @@ t("Délaissement ignoré pour un débutant (< 5 leçons)", !coachTips({ skills: 
 const many = coachTips({ skills: sk({ ecoute: [8, 20], vocab: [55, 60] }), recent: all, errors: 15, due: 40, lessons: 9 });
 t("Ordre : faiblesse > erreurs > mots", many.map((x) => x.id).join() === "weak:ecoute,errors,due");
 
+const pl = coachTips({ skills: {}, plan: { status: "behind", label: "B1", date: "1 juin", needWeek: 3.6, paceWeek: 1.1 } });
+t("Objectif en retard → conseil « plan »", pl[0]?.id === "plan" && /B1/.test(pl[0].text) && /3,5 étapes/.test(pl[0].text) && /1 en ce moment/.test(pl[0].text));
+t("Objectif dans les temps : pas de conseil", !coachTips({ skills: {}, plan: { status: "ontrack", label: "B1", date: "1 juin", needWeek: 2, paceWeek: 2 } }).length);
+t("Ordre : faiblesse > plan > erreurs", coachTips({ skills: sk({ ecoute: [8, 20], vocab: [55, 60] }), recent: all, errors: 15, plan: { status: "behind", label: "B1", date: "1 juin", needWeek: 3, paceWeek: 1 } }).map((x) => x.id).slice(0, 3).join() === "weak:ecoute,plan,errors");
+
 // Un conseil par jour
 const D = "2026-11-28";
 let r = pickTip(many, undefined, D);

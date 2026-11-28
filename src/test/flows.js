@@ -60,9 +60,33 @@ async function finishQuiz(p, max = 60) {
 (async () => {
   const b = await browser();
 
-  await test("Inscription d'un nouvel utilisateur", async () => {
+  await test("Accueil des nouveaux : 3 écrans, essai de 3 questions, profil", async () => {
     const p = await newPage(b, { lang, width, state: "new" });
     await p.goto(URL); await p.waitForTimeout(1500);
+    for (let k = 0; k < 2; k++) { await p.click("[data-next]"); await p.waitForTimeout(250); }
+    assert((await p.$$(".ob-dots button")).length === 3, "pas 3 écrans de présentation");
+    await p.click("[data-try]"); await p.waitForTimeout(300);
+    for (let k = 0; k < 3; k++) {
+      const opts = await p.$$(".ob-opts .option");
+      assert(opts.length === 4, "question d'essai sans 4 choix");
+      const txt = await Promise.all(opts.map((o) => o.textContent()));
+      assert(new Set(txt).size === 4, "choix en double dans l'essai : " + txt.join(" | "));
+      await opts[0].click(); await p.waitForTimeout(200);
+      assert(await p.$(".ob-opts .option.correct"), "la bonne réponse n'est pas montrée");
+      await p.click("[data-next]"); await p.waitForTimeout(250);
+    }
+    await p.click("[data-form]"); await p.waitForTimeout(300);
+    await p.fill('input[name="pseudo"]', "Essai");
+    await p.click('button[type="submit"]'); await p.waitForTimeout(1500);
+    assert(/#(parcours|lecon-)/.test(p.url()), "pas arrivé sur la première leçon : " + p.url());
+    assert(!p.errors.length, p.errors[0]);
+    await p.context().close();
+  });
+
+  await test("Inscription directe (« Passer »)", async () => {
+    const p = await newPage(b, { lang, width, state: "new" });
+    await p.goto(URL); await p.waitForTimeout(1500);
+    await p.click("[data-skip]"); await p.waitForTimeout(300);
     await p.fill('input[name="pseudo"]', "Testeur");
     await p.click('button[type="submit"]');
     await p.waitForTimeout(1500);

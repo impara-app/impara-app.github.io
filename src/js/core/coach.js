@@ -8,6 +8,7 @@ import { state, commit } from "./storage.js";
 import { dayKey, weekStart } from "./stats.js";
 import { srsStats } from "./srs.js";
 import { coachTips, pickTip } from "./coach-rules.js";
+import { planInfo } from "./plan.js";
 
 const weeksSince = (days) => weekStart(new Date(Date.now() - days * 864e5));
 
@@ -27,6 +28,7 @@ export function snapshot() {
     errors: Object.keys(state.errors || {}).length,
     due: srsStats(Object.values(state.vocab || {})).todo,
     lessons: Object.values(state.lessons || {}).filter((l) => l.passed).length,
+    plan: (() => { const i = planInfo(); return i && { status: i.status, label: i.label, date: i.deadlineDate.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }), needWeek: i.needWeek, paceWeek: i.paceWeek }; })(),
   };
 }
 

@@ -11,6 +11,7 @@ import {
   Target, Play, Pause, Check, BookOpenText, Sparkles, Route, Star, Swords, Zap, Sprout, SmilePlus,
   Newspaper, UserPlus, ChevronRight, Timer, Medal, Clock, ChevronLeft, SendHorizontal, Skull, Crosshair, Repeat, Compass,
   ArrowLeftRight, Award, BadgeCheck, Bell, BookMarked, Brain, CalendarDays, CircleCheck, CircleX, ClipboardList, Cloud, CloudOff, Dices, Download, Ear, Eye, FileText, Flag, Gauge, Gift, Globe, Hand, Heart, Inbox, Info, Languages, Lightbulb, ListChecks, LogOut, Mail, Megaphone, Moon, Palette, PartyPopper, Pencil, Plus, RefreshCw, Rocket, Search, Share2, Shuffle, Smartphone, Snail, Spade, StickyNote, Sun, ThumbsUp, Ticket, Trash2, TriangleAlert, Unlock, User, Volume2, WifiOff, X,
+  MapPin, Snowflake, AlarmClock, Radar, Telescope,
 } from "lucide";
 
 const SET = {
@@ -24,6 +25,7 @@ const SET = {
   news: Newspaper, "user-plus": UserPlus, chevron: ChevronRight, timer: Timer, medal: Medal, clock: Clock, back: ChevronLeft, send: SendHorizontal,
   skull: Skull, crosshair: Crosshair, repeat: Repeat, compass: Compass,
   volume: Volume2, snail: Snail, flag: Flag, x: X, search: Search, bell: Bell, palette: Palette, megaphone: Megaphone, phone: Smartphone, shuffle: Shuffle, list: ListChecks, clipboard: ClipboardList, party: PartyPopper, alert: TriangleAlert, cloud: Cloud, "cloud-off": CloudOff, user: User, eye: Eye, award: Award, swap: ArrowLeftRight, info: Info, gift: Gift, sun: Sun, moon: Moon, download: Download, logout: LogOut, mail: Mail, heart: Heart, thumbs: ThumbsUp, pencil: Pencil, trash: Trash2, share: Share2, bookmark: BookMarked, languages: Languages, gauge: Gauge, "check-circle": CircleCheck, "x-circle": CircleX, "badge-check": BadgeCheck, "wifi-off": WifiOff, "calendar-days": CalendarDays, bulb: Lightbulb, rocket: Rocket, inbox: Inbox, ear: Ear, refresh: RefreshCw, plus: Plus, dices: Dices, ticket: Ticket, globe: Globe, brain: Brain, file: FileText, spade: Spade, unlock: Unlock, hand: Hand, sticky: StickyNote,
+  pin: MapPin, snowflake: Snowflake, alarm: AlarmClock, radar: Radar, telescope: Telescope,
 };
 
 const attrs = (o) => Object.entries(o).map(([k, v]) => `${k}="${String(v).replace(/"/g, "&quot;")}"`).join(" ");
@@ -69,6 +71,9 @@ const EMOJI_ICONS = {
   "📊": ["chart", "ei-blue"], "🔍": ["search", "ei-muted"], "🔎": ["search", "ei-muted"], "📆": ["calendar-days", "ei-blue"], "🎙️": ["mic", "ei-red"], "🎙": ["mic", "ei-red"],
   "📩": ["mail", "ei-blue"], "✉️": ["mail", "ei-blue"], "🗑️": ["trash", "ei-red"], "🗑": ["trash", "ei-red"], "✏️": ["pencil", "ei-blue"], "🌙": ["moon", "ei-violet"], "☀️": ["sun", "ei-gold"],
   "🙈": ["eye", "ei-muted"], "👁️": ["eye", "ei-muted"], "👁": ["eye", "ei-muted"], "🔑": ["unlock", "ei-gold"], "🧩": ["puzzle", "ei-violet"], "🔢": ["hash", "ei-blue"], "🎁": ["gift", "ei-red"], "👋": ["hand", "ei-gold"], "👍": ["thumbs", "ei-blue"], "🤷": ["info", "ei-blue"], "💯": ["award", "ei-gold"],
+  // Titres de cartes et repères d'interface restants (A3)
+  "🔮": ["telescope", "ei-violet"], "🕘": ["clock", "ei-blue"], "🗓️": ["calendar-days", "ei-blue"], "🏁": ["flag", "ei-green"], "🕸️": ["radar", "ei-violet"],
+  "🧊": ["snowflake", "ei-blue"], "⏰": ["alarm", "ei-orange"], "📥": ["download", "ei-blue"], "📘": ["book", "ei-blue"], "📍": ["pin", "ei-red"], "🧠": ["brain", "ei-violet"],
 };
 const EMOJI_RE = new RegExp(Object.keys(EMOJI_ICONS).sort((a, b) => b.length - a.length).map((e) => e.replace(/[️]/g, "️?")).join("|"), "gu");
 // Zones où les emojis font partie du contenu

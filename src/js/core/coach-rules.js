@@ -36,6 +36,7 @@ const NB = "\u00a0"; // espace insécable avant « % »
  * @param {number} d.errors   questions dans le carnet d'erreurs
  * @param {number} d.due      mots à réviser aujourd'hui
  * @param {number} d.lessons  leçons réussies
+ * @param {{status:string,label:string,date:string,needWeek:number,paceWeek:number}|null} [d.plan]  objectif de niveau
  * @returns {{id:string, icon:string, short:string, text:string, href:string, cta:string}[]}
  */
 export function coachTips(d) {
@@ -57,6 +58,13 @@ export function coachTips(d) {
       out.push({ id: "weak:" + k, icon: "target", short: `${name} : ${pct(r)}${NB}%`, href, cta: `S'entraîner : ${name.toLowerCase()}`,
         text: `Ces 4 dernières semaines, ${your} est à ${pct(r)}${NB}% de bonnes réponses, contre ${pct(avg)}${NB}% en moyenne. Une séance ciblée aujourd'hui la fera remonter.` });
     }
+  }
+  // 1 bis. En retard sur son objectif de niveau (plan)
+  if (d.plan && d.plan.status === "behind") {
+    const { label, date, needWeek, paceWeek } = d.plan;
+    const r = (x) => String(Math.max(0.5, Math.round(x * 2) / 2)).replace(".", ",");
+    out.push({ id: "plan", icon: "flag", short: `Objectif ${label}`, href: "#parcours", cta: "Faire une leçon",
+      text: `Pour atteindre le ${label} avant le ${date}, il faut environ ${r(needWeek)} étapes par semaine ; vous en faites ${r(paceWeek)} en ce moment. Une leçon aujourd'hui vous remet dans le rythme.` });
   }
   // 2. Le carnet d'erreurs déborde
   if ((d.errors || 0) >= MIN_ERRORS) {

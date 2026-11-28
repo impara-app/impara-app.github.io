@@ -79,6 +79,9 @@ export function takeStreakCelebration() { const n = pendingStreak; pendingStreak
 export const hasStreakCelebration = () => pendingStreak != null;
 export { dayKey };
 
+/** Objectifs quotidiens proposés (XP par jour) */
+export const GOALS = [[20, "Détente"], [50, "Régulier"], [100, "Intensif"]];
+
 /** XP, objectif du jour, XP de la semaine et série (partagé par quiz et entraînements) */
 function addXp(s, xp) {
   const today = dayKey(), week = weekKey();

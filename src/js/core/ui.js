@@ -6,6 +6,7 @@ import { state, commit } from "./storage.js";
 import { L, LANGS } from "./lang.js";
 import { sfx, haptic } from "./fx.js";
 import { speechText } from "./speechkey.js";
+import { mascot } from "./mascot.js";
 import { hasClip, playClip, stopClip, voiceFor, clipEnd, voiceVolume, indexKnown, whenIndex, prefetchClip } from "./audio.js";
 /** Prépare le son d'une phrase (même texte que speak()) pour qu'il parte sans délai */
 export function prefetchSpeech(text, voice = null) {
@@ -347,3 +348,19 @@ export const pair = (s) => {
 };
 /** Version texte brut de "汉字|pinyin" */
 export const plain = (s) => String(s).replace("|", " ");
+
+/* ------------------------ États vides (C4) ------------------------ */
+/**
+ * Bloc « rien ici » commun à toutes les pages : la mascotte (humeur selon
+ * le contexte), un titre, une phrase et éventuellement un bouton.
+ * small : version compacte (dans une liste, un résultat de recherche).
+ */
+export function emptyState({ mood = "think", title = "", text = "", cta = null, small = false, card = false } = {}) {
+  const tag = card ? "section" : "div";
+  return `<${tag} class="empty-box${small ? " small" : ""}${card ? " card" : ""}" role="status">
+    <span class="eb-mascot" aria-hidden="true">${mascot(mood, { size: small ? 56 : 96 })}</span>
+    ${title ? `<${small ? "p" : "h2"} class="eb-title">${title}</${small ? "p" : "h2"}>` : ""}
+    ${text ? `<p class="eb-text">${text}</p>` : ""}
+    ${cta ? `<a class="btn primary${small ? " small" : ""}" href="${cta.href}">${cta.label}</a>` : ""}
+  </${tag}>`;
+}

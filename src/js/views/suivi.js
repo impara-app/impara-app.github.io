@@ -7,7 +7,9 @@
 import { LEVELS, lvlLabel } from "../data/curriculum.js";
 import { state, commit } from "../core/storage.js";
 import * as P from "../core/progress.js";
-import { esc, toast, celebrate } from "../core/ui.js";
+import { esc, toast, celebrate, emptyState, modal } from "../core/ui.js";
+import { planInfo, targetLevels } from "../core/plan.js";
+import { perWeekLabel } from "../core/plan-rules.js";
 import { L } from "../core/lang.js";
 import { SKILLS, weekStart, dayKey, minutesOn } from "../core/stats.js";
 
@@ -119,6 +121,100 @@ export function weekGoalCard() {
     <div class="sv-bar"><i style="width:${p}%"></i></div>
     <p class="small muted">${p >= 100 ? "🎉 Objectif atteint ! Rendez-vous lundi pour un nouveau défi." : left > 0 ? `Encore ${g.target - now} en ${plural(left, "jour")} (${Math.ceil((g.target - now) / (left + 1))} par jour).` : `Dernier jour : encore ${g.target - now} !`}</p>
   </section>`;
+}
+
+/* ---------------------- 2 bis. Plan vers un objectif (E2) ---------------------- */
+const fmtLong = (d) => `${fmtDate(d)}${d.getFullYear() !== new Date().getFullYear() ? " " + d.getFullYear() : ""}`;
+const isoDay = (d) => dayKey(d);
+let planDraft = null;   // { levelId, deadline } pendant le choix
+let planEdit = false;
+
+function planPreview(draft) {
+  const i = draft && planInfo(draft);
+  if (!i) return "Choisissez un niveau et une date.";
+  if (i.status === "done") return `Le niveau ${esc(i.label)} est déjà validé 🎉`;
+  if (i.status === "late") return "Choisissez une date à venir.";
+  return `Il faudra environ <b>${perWeekLabel(i.needWeek)} étape${i.needWeek > 1.25 ? "s" : ""} par semaine</b> (${i.remaining} restantes en ${plural(i.daysLeft, "jour")}). ${i.suggestedGoal > (state.profile?.dailyGoal || 50) ? `Votre objectif du jour passera à <b>${i.suggestedGoal} XP</b>.` : `Votre objectif du jour (${state.profile?.dailyGoal || 50} XP) suffit.`}`;
+}
+
+export function planCard() {
+  const plan = state.plan;
+  if (!plan || planEdit) {
+    const levels = targetLevels();
+    if (!levels.length) return "";
+    planDraft ||= { levelId: plan?.levelId || levels[Math.min(1, levels.length - 1)].id, deadline: plan?.deadline || isoDay(addDays(new Date(), 182)) };
+    const presets = [[91, "Dans 3 mois"], [182, "Dans 6 mois"], [365, "Dans 1 an"]];
+    return `<section class="card sv-plan" id="plan">
+      <div class="dw-head"><h2 class="h3">🎯 Mon objectif de niveau</h2>${plan ? `<button type="button" class="link-btn small" data-pl-cancel>Annuler</button>` : ""}</div>
+      <p class="small muted">Choisissez un niveau et une date : l'appli calcule le rythme à tenir et vous dit si vous êtes en avance ou en retard.</p>
+      <p class="pl-lab">Niveau visé</p>
+      <div class="pl-chips" role="group" aria-label="Niveau visé">${levels.map((l) => `<button type="button" class="chip-btn ${l.id === planDraft.levelId ? "on" : ""}" aria-pressed="${l.id === planDraft.levelId}" data-pl-level="${l.id}">${esc(lvlLabel(l))}</button>`).join("")}</div>
+      <p class="pl-lab">Avant le</p>
+      <div class="pl-chips" role="group" aria-label="Date">${presets.map(([n, lab]) => { const d = isoDay(addDays(new Date(), n)); return `<button type="button" class="chip-btn ${d === planDraft.deadline ? "on" : ""}" aria-pressed="${d === planDraft.deadline}" data-pl-days="${n}">${lab}</button>`; }).join("")}
+        <label class="pl-date"><span class="sr-only">Date précise</span><input type="date" data-pl-date value="${planDraft.deadline}" min="${isoDay(addDays(new Date(), 7))}" max="${isoDay(addDays(new Date(), 1100))}"></label></div>
+      <p class="pl-preview small" aria-live="polite">${planPreview(planDraft)}</p>
+      <button type="button" class="btn primary" data-pl-save>Valider mon objectif</button>
+    </section>`;
+  }
+  const i = planInfo();
+  if (!i) return "";
+  const total0 = Math.max(plan.total0 || i.remaining, i.remaining), done = total0 - i.remaining, p = pct(done, total0);
+  const chip = {
+    done: ["ok", "Objectif atteint 🎉"],
+    ahead: ["ok", i.marginDays > 0 ? `En avance de ${plural(i.marginDays, "jour")}` : "En avance"],
+    ontrack: ["ok", "Dans les temps"],
+    behind: ["warn", i.marginDays < 0 ? `En retard de ${plural(-i.marginDays, "jour")}` : "Un peu en retard"],
+    start: ["", "Rythme à mesurer"],
+    late: ["warn", "Date dépassée"],
+  }[i.status];
+  const goal = state.profile?.dailyGoal || 50;
+  const adapt = !["done", "late"].includes(i.status) && i.suggestedGoal >= goal + 20;   // seulement pour monter
+  return `<section class="card sv-plan" id="plan">
+    <div class="dw-head"><h2 class="h3">🎯 ${esc(i.label)} avant le ${fmtLong(i.deadlineDate)}</h2><button type="button" class="link-btn small" data-pl-edit>Modifier</button></div>
+    <p class="pl-status ${chip[0]}">${chip[1]}</p>
+    <div class="sv-bar" role="progressbar" aria-label="Avancement vers ${esc(i.label)}" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>
+    ${i.status === "done" ? `<p class="small">Bravo ! Vous pouvez viser le niveau suivant.</p>`
+      : i.status === "late" ? `<p class="small">La date est passée : choisissez-en une nouvelle pour continuer à suivre votre rythme.</p>`
+      : `<ul class="pl-facts small">
+        <li>Rythme à tenir : <b>≈ ${perWeekLabel(i.needWeek)} étape${i.needWeek > 1.25 ? "s" : ""} par semaine</b> · ${i.remaining} restante${i.remaining > 1 ? "s" : ""}, ${plural(i.daysLeft, "jour")}</li>
+        <li>Votre rythme : ${i.paceWeek ? `${perWeekLabel(i.paceWeek)} par semaine (14 derniers jours)` : "pas encore d'étape ces 14 derniers jours"}</li>
+        ${i.projected ? `<li>À ce rythme : ${esc(i.label)} vers le <b>${fmtLong(new Date(i.projected))}</b></li>` : ""}
+      </ul>`}
+    ${adapt ? `<div class="pl-adapt"><span>Objectif du jour conseillé : <b>${i.suggestedGoal} XP</b> (actuellement ${goal} XP)</span><button type="button" class="btn ghost small" data-pl-goal="${i.suggestedGoal}">Adapter</button></div>` : ""}
+    <button type="button" class="link-btn small pl-drop" data-pl-drop>Abandonner cet objectif</button>
+  </section>`;
+}
+
+function bindPlan(app, rerender) {
+  const refresh = () => { const pv = app.querySelector(".pl-preview"); if (pv) pv.innerHTML = planPreview(planDraft); };
+  const mark = (sel, b) => app.querySelectorAll(sel).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+  app.querySelectorAll("[data-pl-level]").forEach((b) => b.addEventListener("click", () => { planDraft.levelId = b.dataset.plLevel; mark("[data-pl-level]", b); refresh(); }));
+  app.querySelectorAll("[data-pl-days]").forEach((b) => b.addEventListener("click", () => {
+    planDraft.deadline = isoDay(addDays(new Date(), +b.dataset.plDays)); mark("[data-pl-days]", b);
+    const inp = app.querySelector("[data-pl-date]"); if (inp) inp.value = planDraft.deadline; refresh();
+  }));
+  app.querySelector("[data-pl-date]")?.addEventListener("change", (e) => { if (e.target.value) { planDraft.deadline = e.target.value; mark("[data-pl-days]", null); refresh(); } });
+  app.querySelector("[data-pl-save]")?.addEventListener("click", () => {
+    const i = planInfo(planDraft);
+    if (!i || i.status === "late") return toast("Choisissez une date à venir", "warn");
+    if (i.status === "done") return toast(`Le niveau ${i.label} est déjà validé`, "info");
+    // L'objectif du jour monte si le rythme l'exige ; on ne le baisse jamais tout seul
+    const goal = state.profile?.dailyGoal || 50, raise = i.suggestedGoal > goal;
+    commit((s) => { s.plan = { levelId: planDraft.levelId, deadline: planDraft.deadline, created: Date.now(), total0: i.remaining }; if (raise) s.profile.dailyGoal = i.suggestedGoal; });
+    planDraft = null; planEdit = false;
+    toast(raise ? `🎯 Objectif enregistré · objectif du jour relevé à ${i.suggestedGoal} XP` : "🎯 Objectif enregistré", "ok"); rerender();
+  });
+  app.querySelector("[data-pl-edit]")?.addEventListener("click", () => { planEdit = true; planDraft = null; rerender(); });
+  app.querySelector("[data-pl-cancel]")?.addEventListener("click", () => { planEdit = false; planDraft = null; rerender(); });
+  app.querySelector("[data-pl-goal]")?.addEventListener("click", (e) => {
+    const g = +e.currentTarget.dataset.plGoal;
+    commit((s) => { s.profile.dailyGoal = g; }); toast(`Objectif du jour : ${g} XP`, "ok"); rerender();
+  });
+  app.querySelector("[data-pl-drop]")?.addEventListener("click", async () => {
+    const ok = await modal({ title: "Abandonner cet objectif ?", body: "<p>Votre progression est conservée ; seul le suivi du rythme s'arrête.</p>", actions: [{ label: "Garder", value: "keep", kind: "ghost" }, { label: "Abandonner", value: "drop", kind: "danger" }] });
+    if (ok !== "drop") return;
+    commit((s) => { delete s.plan; }); toast("Objectif abandonné", "info"); rerender();
+  });
 }
 
 /* --------------------------- 3. Niveau estimé --------------------------- */
@@ -330,12 +426,13 @@ export function historyCard() {
             : h.mistakes ? "" : h.score === h.total ? `<p class="small muted">Aucune erreur 🎉</p>` : `<p class="small muted">${h.href ? "Le détail des erreurs n'est pas disponible pour cette activité." : "Le détail n'est disponible que pour les activités faites depuis cette mise à jour."}</p>`}
           ${h.href ? `<a class="btn ghost small" href="${esc(h.href)}" data-reload>🔁 Refaire</a>` : ""}
         </div></details></li>`).join("")}</ul>`
-      : `<p class="empty">Aucune activité pour l'instant. <a href="#parcours">Commencez votre première leçon</a> !</p>`}
+      : emptyState({ small: true, title: "Aucune activité pour l'instant", cta: { href: "#parcours", label: "Commencer ma première leçon" } })}
   </section>`;
 }
 
 /* ------------------------------ Événements ------------------------------ */
 export function bindSuivi(app, rerender) {
+  bindPlan(app, rerender);
   app.querySelector("[data-share-week]")?.addEventListener("click", () => shareWeek().catch(() => toast("Partage impossible sur cet appareil", "warn")));
   app.querySelectorAll("[data-wgoal]").forEach((b) => (b.onclick = () => {
     const [kind, n] = b.dataset.wgoal.split(":");

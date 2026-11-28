@@ -30,7 +30,8 @@ function gate(app) {
   }
   return false;
 }
-const loadingHtml = `<div class="dc-skel" aria-busy="true">${"<span></span>".repeat(5)}</div>`;
+// Même squelette de chargement que les autres pages (lignes avatar + texte)
+const loadingHtml = `<div aria-busy="true" aria-label="Chargement">${'<div class="skel-row"><span class="skel skel-av"></span><span class="skel-lines"><span class="skel skel-l1"></span><span class="skel skel-l2"></span></span></div>'.repeat(5)}</div>`;
 
 /* ================================ Accueil ================================ */
 export async function renderDecouvrir(app) {

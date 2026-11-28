@@ -8,7 +8,7 @@
 import { recapHtml, bindRecap } from "./recap.js";
 import { state, commit } from "../core/storage.js";
 import { L, LANGS, code, flagSVG, setLang } from "../core/lang.js";
-import { esc, toast, modal, shuffle, ring, celebrate, speak } from "../core/ui.js";
+import { esc, toast, modal, shuffle, ring, celebrate, speak, emptyState } from "../core/ui.js";
 import { runQuiz } from "../core/quiz-engine.js";
 import * as P from "../core/progress.js";
 import { ALL_LESSONS, LEVELS } from "../data/curriculum.js";
@@ -399,7 +399,7 @@ export function renderAmis(app, opts = {}) {
   /* ---- 🏆 Classement : podium de la semaine + semaines précédentes */
   function panelBoard(fr) {
     const board = So.leaderboard();
-    if (board.length < 2) return `<section class="card fr-empty"><span>🏆</span><p>Ajoutez des amis pour comparer vos XP chaque semaine.</p><a class="btn primary" href="#profil-ajout">Ajouter un ami</a></section>`;
+    if (board.length < 2) return emptyState({ card: true, mood: "happy", title: "Le classement vous attend", text: "Ajoutez des amis pour comparer vos XP chaque semaine.", cta: { href: "#profil-ajout", label: "Ajouter un ami" } });
     const top = board.slice(0, 3), order = [top[1], top[0], top[2]].filter(Boolean);
     return `<section class="card fr-sec fr-board">
       ${secHead("trophy", "Cette semaine", `<span class="fr-chip" data-countdown>${icon("clock", { size: 13, stroke: 2.6 })} ${countdown()}</span>`)}
@@ -436,7 +436,7 @@ export function renderAmis(app, opts = {}) {
   function panelFeed() {
     const list = So.feed();
     if (!list) { So.loadFeed().catch(() => {}); return `<section class="card" aria-busy="true">${skelRows(4)}</section>`; }
-    if (!list.length) return `<section class="card fr-empty"><span>📰</span><p>Rien pour l'instant. Leçons, niveaux, séries, défis gagnés : les étapes de vos amis et les vôtres apparaîtront ici.</p></section>`;
+    if (!list.length) return emptyState({ card: true, mood: "think", title: "Rien pour l'instant", text: "Leçons, niveaux, séries, défis gagnés : les étapes de vos amis et les vôtres apparaîtront ici." });
     const groups = groupFeed(list), since = feedSince();
     const fresh = groups.filter((g) => !g.mine && g.at > since);
     const old = groups.filter((g) => !fresh.includes(g));
@@ -553,7 +553,7 @@ export function renderAmis(app, opts = {}) {
         ${av(f)}<div class="fr-row-txt"><b>${who(f)}</b><small>${langs || "Pas encore de progression"}${streak ? `<span class="fr-streak">${icon("flame", { size: 13, stroke: 2.6 })}${streak}</span>` : ""}</small></div>
         <div class="fr-row-act"><a class="fr-round" href="#chat-${esc(f.username)}" aria-label="Écrire à ${who(f)}">${icon("chat", { size: 19 })}${n ? `<em class="err-badge">${n}</em>` : ""}</a>
           <button class="fr-round" data-rival="${esc(f.username)}" aria-label="Défier ${who(f)}">${icon("swords", { size: 19 })}</button></div></li>`;
-    }).join("")}</ul></section>` : `<section class="card fr-empty"><span>👋</span><p>Vous n'avez pas encore d'amis ici.</p><a class="btn primary" href="#profil-ajout">Ajouter un ami</a></section>`;
+    }).join("")}</ul></section>` : emptyState({ card: true, mood: "happy", title: "Pas encore d'amis ici", text: "Apprendre à plusieurs, c'est plus motivant : défis, classement et messages.", cta: { href: "#profil-ajout", label: "Ajouter un ami" } });
     const sent = out.length ? `<section class="card fr-sec">${secHead("clock", "Demandes envoyées")}<ul class="fr-list">
       ${out.map((r) => `<li class="fr-row">${av(r.to)}<div class="fr-row-txt"><b>${who(r.to)}</b><small>En attente de réponse</small></div>
         <div class="fr-row-act"><button class="btn ghost small" data-remove="${r.id}">Annuler</button></div></li>`).join("")}</ul></section>` : "";

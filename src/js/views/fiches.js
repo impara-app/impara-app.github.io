@@ -5,7 +5,7 @@
    ===================================================================== */
 import { LEVELS, MODULES, lvlLabel } from "../data/curriculum.js";
 import * as P from "../core/progress.js";
-import { esc } from "../core/ui.js";
+import { esc, emptyState } from "../core/ui.js";
 import { pyText, pyHtml } from "../core/pinyin.js";
 import { L } from "../core/lang.js";
 import { section } from "./lecon.js";
@@ -37,7 +37,7 @@ export function renderFiches(app) {
   const draw = () => {
     const q = ui.q.trim().toLowerCase();
     const items = open.filter(({ l }) => (ui.mod === "all" || l.module === ui.mod) && (!q || plainOf(l).includes(q)));
-    if (!items.length) { list.innerHTML = `<p class="empty">Aucune fiche ne correspond.</p>`; return; }
+    if (!items.length) { list.innerHTML = emptyState({ small: true, title: "Aucune fiche ne correspond", text: "Essayez un autre mot ou un autre thème." }); return; }
     const groups = ui.mod === "all" ? mods.map((m) => [m, items.filter(({ l }) => l.module === m)]).filter(([, a]) => a.length) : [[ui.mod, items]];
     list.innerHTML = groups.map(([m, arr]) => `
       <h2 class="fi-group">${moduleIcon(m, { size: 18 })} ${esc(MODULES[m].label)} <small>${arr.length}</small></h2>

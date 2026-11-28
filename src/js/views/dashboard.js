@@ -155,6 +155,7 @@ export function renderDashboard(app) {
       <a class="stat link ${errors ? "warn" : ""}" href="#erreurs">${statInner("🔁", errors, "erreur(s) à revoir")}</a>
     </section>
 
+    ${S.planCard()}
     ${S.weekCard()}
     ${S.weekGoalCard()}
     ${S.levelEstimateCard()}

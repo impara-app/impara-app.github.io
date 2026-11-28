@@ -13,7 +13,7 @@ import * as C from "../core/cloud.js";
 import * as So from "../core/social.js";
 import * as PWA from "../core/pwa.js";
 import { PINYIN_MODES } from "../core/pinyin.js";
-import { GOALS } from "./profil.js";
+import { GOALS } from "../core/progress.js";
 import { getTheme, setTheme, getLangTheme, setLangTheme, getTextSize, setTextSize, getReduceMotion, setReduceMotion } from "../core/theme.js";
 import { sfx, haptic } from "../core/fx.js";
 import { icon } from "../core/icons.js";

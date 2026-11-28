@@ -6,7 +6,7 @@
 
 import { state, commit } from "../core/storage.js";
 import { code } from "../core/lang.js";
-import { esc, speak, celebrate, ring, speakAndWait, stopSpeaking } from "../core/ui.js";
+import { esc, speak, celebrate, ring, speakAndWait, stopSpeaking, emptyState } from "../core/ui.js";
 import * as P from "../core/progress.js";
 import { getLesson, lvlLabel } from "../data/curriculum.js";
 import { levelWantsPinyin } from "../core/pinyin.js";
@@ -183,7 +183,7 @@ export function renderEcoutes(app) {
       <span class="story-txt"><b class="${code === "zh" ? "zh" : ""}">${esc(s.title)} <em class="story-lvl">${esc(lvlLabel(s.level || "A1"))}</em></b>
       <small>≈ ${minutes(s)} min · ${s.lines.filter((l) => l.q).length} questions</small></span>
       ${rec ? `<span class="story-done">${rec.best}/${rec.total} ✓</span>` : ""}</a>`;
-  }).join("")}</div>` : `<div class="empty-state"><p>Les écoutes se débloquent avec les histoires, au fil des leçons.</p><a class="btn primary" href="#parcours">Continuer le parcours</a></div>`}`;
+  }).join("")}</div>` : emptyState({ mood: "think", title: "Pas encore d'écoute", text: "Les écoutes se débloquent avec les histoires, au fil des leçons.", cta: { href: "#parcours", label: "Continuer le parcours" } })}`;
   return true;
 }
 

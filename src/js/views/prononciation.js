@@ -9,7 +9,7 @@
    ===================================================================== */
 
 import { L, code } from "../core/lang.js";
-import { esc, shuffle, speak, ring, celebrate, stopSpeaking } from "../core/ui.js";
+import { esc, shuffle, speak, ring, celebrate, stopSpeaking, emptyState } from "../core/ui.js";
 import * as P from "../core/progress.js";
 import { wordPool, xpChip } from "./entrainement.js";
 import { PINYIN_MAP as MAP } from "../core/pinyin.js";
@@ -113,8 +113,7 @@ export function renderPrononciation(app) {
   const canRecord = !!navigator.mediaDevices?.getUserMedia;
   if (!SR && !(isZh() && canRecord)) {
     app.innerHTML = `<a class="back-link" href="#entrainement">← Entraînement</a>
-    <section class="card empty-state"><p class="big-emoji">🎤</p><h1 class="h3">Reconnaissance vocale indisponible</h1>
-      <p class="muted">Ce navigateur ne sait pas reconnaître la voix. Utilisez <b>Chrome</b> (ordinateur ou Android) ou <b>Safari</b> sur iPhone.</p></section>`;
+    <h1 class="sr-only">Prononciation</h1>${emptyState({ card: true, mood: "sad", title: "Reconnaissance vocale indisponible", text: "Ce navigateur ne sait pas reconnaître la voix. Utilisez <b>Chrome</b> (ordinateur ou Android) ou <b>Safari</b> sur iPhone." })}`;
     return true;
   }
   const pool = wordPool().filter((w) => w.zh.length <= (isZh() ? 6 : 24) && (!isZh() || w.py));
@@ -414,8 +413,7 @@ async function compareSentence(s, heard) {
 export async function renderShadowing(app) {
   if (!SR) {
     app.innerHTML = `<a class="back-link" href="#entrainement">← Entraînement</a>
-    <section class="card empty-state"><p class="big-emoji">🎤</p><h1 class="h3">Reconnaissance vocale indisponible</h1>
-      <p class="muted">Ce navigateur ne sait pas reconnaître la voix. Utilisez <b>Chrome</b> (ordinateur ou Android) ou <b>Safari</b> sur iPhone.</p></section>`;
+    <h1 class="sr-only">Prononciation</h1>${emptyState({ card: true, mood: "sad", title: "Reconnaissance vocale indisponible", text: "Ce navigateur ne sait pas reconnaître la voix. Utilisez <b>Chrome</b> (ordinateur ou Android) ou <b>Safari</b> sur iPhone." })}`;
     return true;
   }
   const { sentencePool } = await import("./dictee.js");

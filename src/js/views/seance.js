@@ -11,7 +11,7 @@
 
 import { state, commit } from "../core/storage.js";
 import { code } from "../core/lang.js";
-import { esc, shuffle, celebrate, ring } from "../core/ui.js";
+import { esc, shuffle, celebrate, ring, emptyState } from "../core/ui.js";
 import { runQuiz } from "../core/quiz-engine.js";
 import { pickDistractors } from "../core/distract.js";
 import * as P from "../core/progress.js";
@@ -94,9 +94,7 @@ export function renderSeance(app) {
   const next = steps.find((s) => !s.done);
 
   if (!steps.length) {
-    app.innerHTML = `<section class="card empty-state"><p class="big-emoji">🗺️</p><h1 class="h3">Rien à préparer pour l'instant</h1>
-      <p class="muted">Commencez par la première leçon du parcours : la séance du jour se construira avec vos mots et vos erreurs.</p>
-      <a class="btn primary" href="#parcours">Aller au parcours</a></section>`;
+    app.innerHTML = `<h1 class="sr-only">Séance du jour</h1>` + emptyState({ card: true, mood: "happy", title: "Rien à préparer pour l'instant", text: "Commencez par la première leçon du parcours : la séance du jour se construira avec vos mots et vos erreurs.", cta: { href: "#parcours", label: "Aller au parcours" } });
     return true;
   }
   if (!next) return finish(app);

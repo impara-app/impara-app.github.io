@@ -5,7 +5,7 @@
 import { getQuestion, refLabel } from "../data/curriculum.js";
 import { state } from "../core/storage.js";
 import { MASTERY_STREAK } from "../core/progress.js";
-import { esc, plain } from "../core/ui.js";
+import { esc, plain, emptyState } from "../core/ui.js";
 import { ruby, wantPinyin } from "../core/pinyin.js";
 
 /** Bonne réponse lisible, quel que soit le type de question */
@@ -41,5 +41,5 @@ export function renderErreurs(app) {
       <p class="err-ok">Bonne réponse : <b>${e.t(expected(e.q))}</b></p>
       ${e.q.explain ? `<p class="err-explain">💡 ${e.t(e.q.explain)}</p>` : ""}
     </li>`).join("")}</ul>`
-  : `<div class="empty-state"><span>🌟</span><p>Aucune erreur en attente. Continuez comme ça !</p><a class="btn primary" href="#parcours">Retour au parcours</a></div>`}`;
+  : emptyState({ mood: "cheer", title: "Aucune erreur en attente", text: "Rien à revoir pour l’instant. Continuez comme ça !", cta: { href: "#parcours", label: "Retour au parcours" } })}`;
 }

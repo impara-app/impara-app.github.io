@@ -7,7 +7,8 @@ import { state, commit } from "../core/storage.js";
 import * as P from "../core/progress.js";
 import { seanceWaits } from "./seance.js";
 import { runQuiz, mistakesHtml, offerResume } from "../core/quiz-engine.js";
-import { esc, celebrate, shuffle, ring } from "../core/ui.js";
+import { esc, celebrate, shuffle, ring, toast } from "../core/ui.js";
+import * as PWA from "../core/pwa.js";
 import { L } from "../core/lang.js";
 import { buildLessonQuestions } from "../core/challenge-gen.js";
 import { orderQuestions, lessonSentences } from "../core/order.js";
@@ -287,6 +288,38 @@ function showResults(app, cfg, s) {
   if (cfg.kind === "exam" && s.passed && s.firstPass) { celebrate({ sound: "fanfare" }); setTimeout(() => showDiploma(cfg.id, s), 900); }
   else if (s.passed && (s.firstPass || s.ratio === 1)) celebrate();
   else if (s.passed) sfx("win");
+  if (cfg.kind === "lesson" && s.passed) offerReminder(app);
+}
+
+/**
+ * Après la toute première leçon réussie (une seule fois) : le bon moment pour
+ * proposer un rappel quotidien. Selon l'appareil : activer directement les
+ * notifications, créer un compte (nécessaire aux rappels), ou installer l'appli
+ * sur l'écran d'accueil (iPhone). Rien si l'appareil ne les gère pas.
+ */
+async function offerReminder(app) {
+  const done = Object.values(state.lessons || {}).filter((l) => l.passed && !l.placed).length;
+  if (done !== 1 || state.settings?.reminderOffer) return;
+  commit((st) => { st.settings = { ...(st.settings || {}), reminderOffer: Date.now() }; });
+  const st = await PWA.pushState().catch(() => "unsupported");
+  const C = {
+    off: ["Un rappel chaque jour ?", "Un petit message pour ne pas oublier votre série. Vous choisissez l'heure dans les réglages.", `<button type="button" class="btn primary small" data-rem-on>Activer les rappels</button>`],
+    "needs-login": ["Gardez vos progrès", "Avec un compte gratuit, vos progrès sont sauvegardés sur tous vos appareils et vous pouvez recevoir un rappel chaque jour.", `<a class="btn primary small" href="#compte">Créer mon compte</a>`],
+    "needs-install": ["Un rappel chaque jour ?", "Ajoutez l'appli à votre écran d'accueil (Partager › Sur l'écran d'accueil), puis activez les rappels dans les réglages.", `<a class="btn ghost small" href="#reglages-notifications">Voir les rappels</a>`],
+  }[st];
+  const actions = app.querySelector(".results .result-actions");
+  if (!C || !actions) return;
+  const card = document.createElement("section");
+  card.className = "card rem-offer";
+  card.setAttribute("aria-label", C[0]);
+  card.innerHTML = `<span class="ro-ico" aria-hidden="true">🔔</span><div><b>${C[0]}</b><p>${C[1]}</p><div class="ro-act">${C[2]}<button type="button" class="btn ghost small" data-rem-no>Plus tard</button></div></div>`;
+  actions.before(card);
+  card.querySelector("[data-rem-no]").addEventListener("click", () => card.remove());
+  card.querySelector("[data-rem-on]")?.addEventListener("click", async (e) => {
+    e.currentTarget.disabled = true;
+    try { await PWA.enablePush(); commit((x) => { x.settings.pushOn = true; }); toast("Rappels activés 🔔", "ok"); card.remove(); }
+    catch (err) { e.currentTarget.disabled = false; toast(err.message || "Impossible d'activer les rappels", "error"); }
+  });
 }
 
 /** Diplôme plein écran quand un palier est validé pour la première fois */

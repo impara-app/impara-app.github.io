@@ -1,5 +1,5 @@
 /* =====================================================================
-   Vue « Profil » + écran d'accueil (onboarding)
+   Vue « Profil » (l'accueil des nouveaux est dans onboarding.js)
    ===================================================================== */
 
 import { state, commit } from "../core/storage.js";
@@ -12,61 +12,6 @@ import { lvlLabel, LEVELS } from "../data/curriculum.js";
 import qrcode from "qrcode-generator";
 import * as C from "../core/cosmetics.js";
 
-export const GOALS = [[20, "Détente"], [50, "Régulier"], [100, "Intensif"]];
-
-/* ------------------------- Onboarding ------------------------------ */
-export function renderOnboarding(app, onDone) {
-  let avatar = AVATARS[0], goal = 50, lvl = "zero";
-  app.innerHTML = `
-  <section class="onboard">
-    <div class="lang-pick" role="group" aria-label="Langue à apprendre">
-      ${Object.values(LANGS).map((l) => `<button type="button" class="lang-chip ${l.code === code ? "on" : ""}" data-lang="${l.code}">
-        <span class="flag">${flagSVG(l.code)}</span>${l.label}</button>`).join("")}
-    </div>
-    <p class="eyebrow">${L.onboardEyebrow}</p>
-    <h1>${L.onboardTitle}<br><em>de zéro à la maîtrise.</em></h1>
-    <p class="lead">${L.onboardLead}</p>
-    <form class="card onboard-form">
-      <label class="field"><span>Votre pseudo</span>
-        <input name="pseudo" required maxlength="20" placeholder="${L.namePh}" autocomplete="nickname"></label>
-      <fieldset class="field"><legend>Choisissez un avatar</legend>
-        <div class="avatar-grid">${AVATARS.map((a, i) => `<button type="button" class="avatar-opt ${i === 0 ? "on" : ""}" data-a="${a}" aria-label="Avatar ${a}">${a}</button>`).join("")}</div>
-      </fieldset>
-      <fieldset class="field"><legend>Objectif quotidien</legend>
-        <div class="seg wide">${GOALS.map(([v, l]) => `<button type="button" data-g="${v}" class="${v === goal ? "on" : ""}">${l}<small>${v} XP/jour</small></button>`).join("")}</div>
-      </fieldset>
-      <fieldset class="field"><legend>Votre niveau en ${L.label.toLowerCase()}</legend>
-        <div class="seg wide">
-          <button type="button" data-lvl="zero" class="on">Je débute<small>on commence au début</small></button>
-          <button type="button" data-lvl="test">J'ai des bases<small>test de niveau · 5 min</small></button>
-        </div>
-      </fieldset>
-      <button class="btn primary big" type="submit">${L.start}</button>
-      ${isConfigured() ? `<p class="small center">Déjà un compte ? <a href="#compte">Se connecter</a></p>` : ""}
-    </form>
-  </section>`;
-
-  app.querySelectorAll("[data-lang]").forEach((b) => (b.onclick = () => setLang(b.dataset.lang)));
-  const form = app.querySelector("form");
-  form.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => {
-    if (b.dataset.lock) return toast(`🔒 ${b.dataset.lock}`, "warn");
-    avatar = b.dataset.a; form.querySelectorAll("[data-a]").forEach((x) => x.classList.toggle("on", x === b));
-  }));
-  form.querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => {
-    goal = +b.dataset.g; form.querySelectorAll("[data-g]").forEach((x) => x.classList.toggle("on", x === b));
-  }));
-  form.querySelectorAll("[data-lvl]").forEach((b) => (b.onclick = () => {
-    lvl = b.dataset.lvl; form.querySelectorAll("[data-lvl]").forEach((x) => x.classList.toggle("on", x === b));
-  }));
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    const pseudo = form.pseudo.value.trim();
-    if (!pseudo) return form.pseudo.focus();
-    commit((s) => { s.profile = { pseudo, avatar, dailyGoal: goal, createdAt: Date.now() }; });
-    onDone(lvl === "test" ? "test-niveau" : `lecon-${LEVELS[0].lessons[0].id}`); // on enchaîne directement sur la 1re leçon
-  };
-  setTimeout(() => form.pseudo.focus(), 50);
-}
 
 /* ---------------------------- Profil ------------------------------- */
 export const BANNER_COLORS = ["#cfe6ff", "#d7f2e3", "#ffe3c7", "#ffd6d6", "#e8dcff", "#fff1b8", "#c9f0f0", "#f3d9ec", "#2b3a4a", "#1e8e5a"];

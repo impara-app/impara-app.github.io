@@ -10,7 +10,7 @@
 import { LEVELS, lvlLabel } from "../data/curriculum.js";
 import { state } from "../core/storage.js";
 import * as P from "../core/progress.js";
-import { esc, tri } from "../core/ui.js";
+import { esc, tri, emptyState } from "../core/ui.js";
 import { L, code } from "../core/lang.js";
 import { pyText } from "../core/pinyin.js";
 import { openWordSheet } from "./word-sheet.js";
@@ -66,7 +66,7 @@ function results(q) {
   if (!r) return `<div class="gs-hint"><p class="muted">Tapez un mot ${isZh() ? "en chinois, en pinyin (sans les tons)" : "en italien"} ou en français, le nom d'une leçon ou d'un point de grammaire.</p>
     <div class="chips">${(isZh() ? ["你好", "chi", "了", "famille", "comparaison"] : ["casa", "mangiare", "subjonctif", "famille", "articles"]).map((x) => `<button type="button" class="chip-btn" data-try="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`;
   const { W, Ls, Fs } = r;
-  if (!W.length && !Ls.length && !Fs.length) return `<p class="empty">Aucun résultat pour « ${esc(q)} ».</p>`;
+  if (!W.length && !Ls.length && !Fs.length) return emptyState({ small: true, title: `Aucun résultat pour « ${esc(q)} »`, text: "Vérifiez l'orthographe, ou cherchez en français." });
   const sec = (title, n, html, more = 0) => `<section class="gs-sec"><h2 class="h3">${title} <small class="muted">${n}</small></h2>${html}${more ? `<p class="muted small">… et ${more} autre${more > 1 ? "s" : ""}. Précisez la recherche.</p>` : ""}</section>`;
   return [
     W.length ? sec("📒 Mots", W.length, `<ul class="gs-list">${W.slice(0, 30).map((w, i) => {

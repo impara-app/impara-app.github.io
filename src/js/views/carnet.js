@@ -4,7 +4,7 @@
 
 import { LEVELS, getLesson, lvlLabel, lvlBadge } from "../data/curriculum.js";
 import { state } from "../core/storage.js";
-import { esc, speakBtn, speak, shuffle, modal, toast } from "../core/ui.js";
+import { esc, speakBtn, speak, shuffle, modal, toast, emptyState } from "../core/ui.js";
 import { commit } from "../core/storage.js";
 import { charReading } from "../core/pinyin.js";
 import { lookup } from "../core/words.js";
@@ -57,7 +57,7 @@ export function renderCarnet(app) {
     <input type="search" class="search" placeholder="${esc(L.search)}" value="${esc(ui.query)}" aria-label="Rechercher">
   </div>
   <div class="carnet-body"></div>`
-  : `<div class="empty-state"><span>📭</span><p>Vous n'avez encore aucun mot.</p><a class="btn primary" href="#parcours">Commencer une leçon</a></div>`}
+  : emptyState({ mood: "think", title: "Pas encore de mots", text: "Chaque leçon réussie ajoute ses mots ici, avec leurs flashcards.", cta: { href: "#parcours", label: "Commencer une leçon" } })}
   </section>`;
 
   app.querySelector("[data-add-word]")?.addEventListener("click", () => addWord(app));
@@ -82,7 +82,7 @@ export function renderCarnet(app) {
       const groupBar = `<div class="seg wl-group" role="group" aria-label="Classer les mots">
         ${[["lesson", "Par thème"], ["recent", "Récents"], ["az", "A → Z"]].map(([k, t]) => `<button class="${ui.group === k ? "on" : ""}" data-group="${k}">${t}</button>`).join("")}</div>`;
       let html = "";
-      if (!list.length) html = `<p class="empty">Aucun résultat.</p>`;
+      if (!list.length) html = emptyState({ small: true, title: "Aucun mot ne correspond", text: "Essayez un autre mot ou un autre palier." });
       else if (ui.group === "lesson") {
         // Un groupe par leçon (nombres, jours, couleurs… restent ensemble, dans l'ordre de la leçon)
         const order = new Map(); let n = 0;

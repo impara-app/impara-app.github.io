@@ -7,6 +7,17 @@
    ===================================================================== */
 export const CHANGELOG = [
   {
+    at: "2026-11-28T21:20", emoji: "🎯", important: true, title: "Un objectif de niveau, et un meilleur accueil",
+    items: [
+      "Mon objectif : dans Suivi, choisissez un niveau et une date (« le B1 avant juin »). L'appli calcule le rythme à tenir, vous dit si vous êtes en avance ou en retard, et relève votre objectif du jour si besoin.",
+      "Le conseil du jour vous prévient quand vous prenez du retard sur votre objectif.",
+      "Les nouveaux arrivants découvrent l'appli en trois écrans et peuvent l'essayer avec trois questions avant de créer leur profil.",
+      "Après votre première leçon, l'appli propose un rappel quotidien pour garder votre série.",
+      "Sur tablette (iPad en portrait), la barre d'onglets s'affiche enfin en bas de l'écran.",
+      "Des pages vides plus parlantes, avec la mascotte, et les mêmes effets au toucher sur tous les boutons et toutes les cartes.",
+    ],
+  },
+  {
     at: "2026-11-28T17:49", emoji: "✨", important: true, title: "Un nouvel accueil et une interface plus soignée",
     items: [
       "Accueil repensé : une seule grande carte vous dit quoi faire maintenant (reprendre un quiz, la séance du jour ou la prochaine étape). Les quêtes, le mot du jour, les révisions et « J'ai 3 minutes » sont rangés dans des pastilles juste en dessous.",

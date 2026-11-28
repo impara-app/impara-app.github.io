@@ -1,0 +1,28 @@
+{
+  "name": "impara",
+  "version": "1.0.0",
+  "description": "Impara / Xuéxí : apprendre l'italien ou le mandarin (PWA, modules ES, construit avec esbuild).",
+  "main": "sw.js",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check:content": "node tools/check-content.mjs",
+    "test:rules": "node test/coach.mjs",
+    "test:smoke": "node tools/smoke.mjs",
+    "test:flows": "node test/flows.js it 390 && node test/flows.js zh 1366",
+    "test:a11y": "node test/check.js it light 390 --axe && node test/check.js zh dark 1366 --axe"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@supabase/supabase-js": "2.119.2",
+    "lucide": "^1.66.0",
+    "qrcode-generator": "^1.4.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "axe-core": "4.10.2"
+  },
+  "private": true,
+  "type": "module"
+}

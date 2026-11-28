@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Impara — apprenez l'italien ou le mandarin de A1 à C2 avec un parcours gamifié, des quiz et un suivi personnalisé.">
+  <meta name="theme-color" content="#1a7f50">
+  <!-- Aperçu quand on partage le lien (WhatsApp, iMessage, réseaux sociaux…) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Impara">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:url" content="https://impara-app.github.io/">
+  <meta property="og:title" content="Impara — Apprenez l'italien ou le mandarin">
+  <meta property="og:description" content="De zéro à la maîtrise (A1 → C2) : mini-leçons, quiz, vraie voix et défis entre amis. Gratuit.">
+  <meta property="og:image" content="https://impara-app.github.io/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Les mascottes Volpina le renard et Bao le panda : « Ciao ! » et « 你好！ »">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Impara — Apprenez l'italien ou le mandarin">
+  <meta name="twitter:description" content="De zéro à la maîtrise (A1 → C2) : mini-leçons, quiz, vraie voix et défis entre amis.">
+  <meta name="twitter:image" content="https://impara-app.github.io/og-image.jpg">
+  <link rel="canonical" href="https://impara-app.github.io/">
+  <!-- Thème appliqué avant l'affichage (pas de flash blanc en mode sombre) -->
+  <script>
+    (function () {
+      var t = "auto"; try { t = localStorage.getItem("impara.theme") || "auto"; } catch (e) {}
+      var h = new Date().getHours();
+      var dark = t === "dark" || (t === "night" && (h >= 21 || h < 7)) || (t === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+      var ts = "m"; try { ts = localStorage.getItem("impara.textSize") || "m"; } catch (e) {}
+      if (ts !== "m") document.documentElement.classList.add("ts-" + ts);
+      try { if (localStorage.getItem("impara.motion") === "reduce") document.documentElement.classList.add("reduce-motion"); } catch (e) {}
+      document.documentElement.classList.toggle("dark", dark);
+      var l = "it"; try { l = localStorage.getItem("impara.lang") || "it"; } catch (e) {}
+      document.documentElement.setAttribute("data-lang", l);
+      var lt = "off"; try { lt = localStorage.getItem("impara.langTheme") || "off"; } catch (e) {}
+      document.documentElement.classList.toggle("lang-theme", lt === "on");
+    })();
+  </script>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Impara">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Impara — Apprendre une langue de A1 à C2</title>
+  <!-- Police de l'interface (Nunito) : hébergée avec le site (css), affichée dès qu'elle arrive ;
+       en attendant, une police de secours aux mêmes proportions évite tout décalage -->
+  <!-- Mandarin seulement : polices des caractères chinois, chargées sans retarder l'affichage
+       (en attendant, l'appareil utilise sa propre police chinoise) -->
+  <script>
+    (function () {
+      if (document.documentElement.getAttribute("data-lang") !== "zh") return;
+      var l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap";
+      document.head.appendChild(l);
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Écran de lancement (retiré dès que l'application est prête) -->
+  <div id="splash" aria-hidden="true"><div class="sp-in">
+    <div class="sp-m"><svg class="mascot m-happy sp-it" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Volpina">
+  
+  <g class="m-head">
+    <path d="M22,48 L30,10 L52,34 Z" fill="#f08a2c"/><path d="M29,38 L33,19 L45,33 Z" fill="#3a2418"/>
+    <path d="M98,48 L90,10 L68,34 Z" fill="#f08a2c"/><path d="M91,38 L87,19 L75,33 Z" fill="#3a2418"/>
+    <ellipse cx="60" cy="66" rx="42" ry="38" fill="#f5913a"/>
+    <path d="M18,66 Q34,104 60,104 Q86,104 102,66 Q86,76 72,72 Q60,86 48,72 Q34,76 18,66 Z" fill="#fff6ec"/>
+    <ellipse cx="34" cy="80" rx="7" ry="4.5" fill="#ffb3a7" opacity=".7"/><ellipse cx="86" cy="80" rx="7" ry="4.5" fill="#ffb3a7" opacity=".7"/>
+    <g class="m-eyes" fill="none" stroke="#2b1d14" stroke-width="4" stroke-linecap="round">
+      <path d="M39,62 Q45,54 51,62"/><path d="M69,62 Q75,54 81,62"/></g>
+    <ellipse cx="60" cy="74" rx="6" ry="4.5" fill="#2b1d14"/>
+    <path d="M50,83 Q60,97 70,83 Z" fill="#2b1d14"/><path d="M55,89 Q60,94 65,89 Z" fill="#ff7b8a"/>
+  </g></svg><svg class="mascot m-happy sp-zh" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Bao">
+  
+  <g class="m-head">
+    <circle cx="28" cy="30" r="15" fill="#2a2e33"/><circle cx="92" cy="30" r="15" fill="#2a2e33"/>
+    <circle cx="28" cy="30" r="7" fill="#4a4f56"/><circle cx="92" cy="30" r="7" fill="#4a4f56"/>
+    <ellipse cx="60" cy="64" rx="44" ry="40" fill="#ffffff" stroke="#e3e6ea" stroke-width="2"/>
+    <ellipse cx="43" cy="61" rx="12" ry="15" fill="#2a2e33" transform="rotate(25 43 61)"/>
+    <ellipse cx="77" cy="61" rx="12" ry="15" fill="#2a2e33" transform="rotate(-25 77 61)"/>
+    <g class="m-eyes" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">
+      <path d="M38,62 Q44,54 50,62"/><path d="M70,62 Q76,54 82,62"/></g>
+    <ellipse cx="38" cy="82" rx="7" ry="4.5" fill="#ffb3c2" opacity=".75"/><ellipse cx="82" cy="82" rx="7" ry="4.5" fill="#ffb3c2" opacity=".75"/>
+    <ellipse cx="60" cy="76" rx="6" ry="4.5" fill="#1f2328"/>
+    <path d="M50,85 Q60,99 70,85 Z" fill="#1f2328"/><path d="M55,91 Q60,96 65,91 Z" fill="#ff7b8a"/>
+    <path d="M52,16 q8,-10 16,0" fill="none" stroke="#3aa35c" stroke-width="3" stroke-linecap="round"/><ellipse cx="66" cy="12" rx="6" ry="3" fill="#3aa35c" transform="rotate(-20 66 12)"/>
+  </g></svg></div>
+    <p class="sp-name"><span class="sp-it">Impara</span><span class="sp-zh">Xuéxí 学习</span></p>
+    <p class="sp-tag"><span class="sp-it">L'italien, un pas par jour</span><span class="sp-zh">Le mandarin, un caractère à la fois</span></p>
+    <div class="sp-dots"><i></i><i></i><i></i></div>
+  </div></div>
+  <!-- En-tête (desktop : navigation complète ; mobile : logo + compteurs) -->
+  <header class="topbar">
+    <!-- Profil · langue apprise · (navigation) · série · réglages -->
+    <a class="hdr-me" href="#profil" data-tab="profil" aria-label="Mon profil" title="Mon profil"><span class="hdr-avatar">👤</span></a>
+    <div class="lang-switch">
+      <button class="brand" id="lang-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" title="Langue apprise : changer">
+        <span class="brand-flag" id="brand-flag"></span>
+        <b class="brand-xp" id="hdr-xp" title="Niveau actuel dans cette langue"></b>
+        <span class="brand-name" id="brand-name"></span>
+      </button>
+      <div class="lang-menu" id="lang-menu" role="menu" hidden></div>
+    </div>
+    <nav class="topnav" aria-label="Navigation principale">
+      <a href="#parcours" data-tab="parcours"><span class="tn-ico" data-ico="map" data-ico-size="18"></span>Parcours</a>
+      <a href="#entrainement" data-tab="entrainement"><span class="tn-ico" data-ico="train" data-ico-size="18"></span>Entraînement <span class="err-badge" hidden></span></a>
+      <a href="#tableau" data-tab="tableau"><span class="tn-ico" data-ico="chart" data-ico-size="18"></span>Suivi</a>
+      <a href="#amis" data-tab="amis" hidden><span class="tn-ico" data-ico="users" data-ico-size="18"></span>Amis <span class="err-badge social-badge" hidden></span></a>
+      <a href="#decouvrir" data-tab="decouvrir" hidden><span class="tn-ico" data-ico="compass" data-ico-size="18"></span>Découvrir</a>
+    </nav>
+    <div class="hdr-stats">
+      <a class="gear-pill search-pill" id="hdr-search" href="#recherche" aria-label="Rechercher" title="Rechercher un mot, une leçon, une fiche"><span class="gear" aria-hidden="true" data-ico="search" data-ico-size="21"></span></a>
+      <a class="streak-pill" id="hdr-streak-pill" href="#serie" title="Série de jours"><span class="flame" data-ico="flame" data-ico-size="22"></span><b id="hdr-streak">0</b></a>
+      <a class="gear-pill" id="hdr-gear" href="#reglages" data-tab="reglages" aria-label="Réglages" title="Réglages"><span class="gear" aria-hidden="true" data-ico="settings" data-ico-size="22"></span><i class="sync-dot" hidden></i><i class="news-dot" hidden></i></a>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <!-- Barre d'onglets mobile -->
+  <nav class="tabbar" aria-label="Navigation mobile">
+    <a href="#parcours" data-tab="parcours"><span class="tb-ico" data-ico="map"></span>Parcours</a>
+    <a href="#entrainement" data-tab="entrainement"><span class="tb-ico"><i data-ico="train"></i><em class="err-badge" hidden></em></span>Entraînement</a>
+    <a href="#tableau" data-tab="tableau"><span class="tb-ico" data-ico="chart"></span>Suivi</a>
+    <a href="#amis" data-tab="amis" hidden><span class="tb-ico"><i data-ico="users"></i><em class="err-badge social-badge" hidden></em></span>Amis</a>
+    <a href="#decouvrir" data-tab="decouvrir" hidden><span class="tb-ico" data-ico="compass"></span>Découvrir</a>
+  </nav>
+
+  <div id="toast-root" aria-live="polite"></div>
+  <div id="modal-root"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

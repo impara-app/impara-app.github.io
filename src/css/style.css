@@ -3640,9 +3640,11 @@ html.dark .sd-coach .sd-h svg { color: #f5c451; }
 .ob-list li b { display: block; color: var(--ink); }
 .ob-list li small { display: block; color: var(--muted); font-size: var(--fs-sm); line-height: 1.45; margin-top: 2px; }
 .ob-ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-md); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-txt); }
-.ob-dots { display: flex; justify-content: center; gap: 8px; margin: var(--sp-2) 0 var(--sp-4); }
-.ob-dots button { width: 10px; height: 10px; padding: 0; border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 18%, transparent); transition: width var(--dur-2) var(--ease-out), background var(--dur-2); cursor: pointer; }
-.ob-dots button.on { width: 28px; background: var(--accent); }
+.ob-dots { display: flex; justify-content: center; gap: 2px; margin: var(--sp-1) 0 var(--sp-3); }
+/* Zone tactile de 32 px, point visible de 10 px */
+.ob-dots button { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
+.ob-dots button::before { content: ""; width: 10px; height: 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 18%, transparent); transition: width var(--dur-2) var(--ease-out), background var(--dur-2); }
+.ob-dots button.on::before { width: 28px; background: var(--accent); }
 .ob-actions { display: grid; gap: var(--sp-2); padding-bottom: var(--sp-4); }
 .ob-actions .btn { width: 100%; }
 .ob-actions p { margin: var(--sp-1) 0 0; }
@@ -3664,7 +3666,7 @@ html.dark .sd-coach .sd-h svg { color: #f5c451; }
 @keyframes obIn { from { opacity: 0; transform: translateX(18px); } }
 @keyframes obMascot { from { opacity: 0; transform: translateY(10px) scale(.9); } }
 @media (min-width: 700px) { .ob { min-height: 0; } .ob-slide { padding: var(--sp-8) 0 var(--sp-4); } }
-@media (prefers-reduced-motion: reduce) { .ob-slide, .ob-mascot { animation: none; } .ob-dots button, .ob-bar span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ob-slide, .ob-mascot { animation: none; } .ob-dots button::before, .ob-bar span { transition: none; } }
 /* Proposition de rappel après la première leçon (D3) */
 .rem-offer { display: flex; gap: var(--sp-3); align-items: flex-start; text-align: left; margin: var(--sp-4) 0; padding: 16px; border-color: color-mix(in srgb, var(--oro) 45%, var(--line)); animation: obIn .4s var(--ease-out) both; }
 .rem-offer .ro-ico { font-size: var(--fs-2xl); line-height: 1; }

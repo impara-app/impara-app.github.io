@@ -68,6 +68,21 @@ swap('<link rel="stylesheet" href="css/style.css">', `<link rel="stylesheet" hre
 swap('<script type="module" src="js/app.js"></script>',
   `<script>(function(){var m=${langJs},l=document.documentElement.getAttribute("data-lang")||"it";(m[l]||[]).forEach(function(f){var k=document.createElement("link");k.rel="modulepreload";k.href=f;document.head.appendChild(k);});})();</script>\n`
   + pre + `\n<script type="module" src="${name(entry)}"></script>`);
+// Politique de sécurité du contenu (G4) : seuls nos propres fichiers, Supabase,
+// le CDN des modules chinois et les polices Google sont autorisés. Les petits
+// scripts intégrés à la page sont autorisés par leur empreinte (et eux seuls).
+const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`);
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' ${inline.join(" ")} https://cdn.jsdelivr.net`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob:",
+  "media-src 'self' data: blob:",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net",
+  "worker-src 'self'", "manifest-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
+].join("; ");
+swap('<meta charset="utf-8">', `<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="${CSP}">`);
 writeFileSync(join(OUT, "index.html"), html);
 
 for (const f of STATIC) if (existsSync(join(SRC, f))) cpSync(join(SRC, f), join(OUT, f), { recursive: true });

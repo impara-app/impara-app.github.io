@@ -14,7 +14,8 @@ for (const lang of ["it", "zh"]) {
   p.on("pageerror", (e) => errors.push(e.message));
   await p.route(/supabase\.co/, (r) => r.abort());                 // jamais de vrai compte pendant le test
   await p.addInitScript((l) => localStorage.setItem("impara.lang", l), lang);
-  await p.goto(URL); await p.waitForSelector('input[name="pseudo"]', { timeout: 15000 });
+  await p.goto(URL); await p.waitForSelector("[data-skip]", { timeout: 15000 }); await p.click("[data-skip]");
+  await p.waitForSelector('input[name="pseudo"]', { timeout: 5000 });
   await p.fill('input[name="pseudo"]', "Test"); await p.click('button[type="submit"]'); await p.waitForTimeout(1500);
   for (const r of PAGES) {
     await p.evaluate((h) => { location.hash = h; }, r); await p.waitForTimeout(1000);

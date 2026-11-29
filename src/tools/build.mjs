@@ -16,11 +16,12 @@ import { readFileSync, writeFileSync, readdirSync, rmSync, mkdirSync, cpSync, ex
 import { join, basename, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkContent } from "./check-content.mjs";
+import { splitCss } from "./css-split.mjs";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg("--out", join(SRC, "..", "dist"));
-const STATIC = ["sw.js", "manifest.json", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "og-image.jpg", "fonts"];
+const STATIC = ["sw.js", "manifest.json", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "og-image.jpg", "fonts", "screenshots"];
 
 // Contenu vérifié avant toute construction : une erreur arrête tout (F7)
 {
@@ -31,7 +32,7 @@ const STATIC = ["sw.js", "manifest.json", "favicon.png", "apple-touch-icon.png",
 
 mkdirSync(OUT, { recursive: true });
 // Anciennes versions : on ne garde que ce qui sera produit maintenant
-for (const f of readdirSync(OUT)) if (/^(app-|c-|s-)[A-Z0-9]+\.(js|css)$/.test(f) || f === "meta.json") rmSync(join(OUT, f));
+for (const f of readdirSync(OUT)) if (/^(app-|c-|s-)[A-Za-z0-9-]+\.(js|css)$/.test(f) || f === "meta.json") rmSync(join(OUT, f));
 
 const res = await esbuild.build({
   absWorkingDir: SRC, entryPoints: ["js/app.js"], bundle: true, splitting: true, format: "esm",
@@ -39,7 +40,16 @@ const res = await esbuild.build({
   entryNames: "app-[hash]", chunkNames: "c-[hash]", assetNames: "a-[hash]",
   metafile: true, logLevel: "warning",
 });
-const css = (await esbuild.transform(readFileSync(join(SRC, "css/style.css"), "utf8"), { loader: "css", minify: true, logLevel: "warning" })).code;
+// CSS : feuille principale + petits fichiers par groupe d'écrans, chargés à la demande (F3)
+const minCss = async (t) => (await esbuild.transform(t, { loader: "css", minify: true, logLevel: "warning" })).code;
+const cssSplit = splitCss(SRC, readFileSync(join(SRC, "css/style.css"), "utf8"));
+const css = await minCss(cssSplit.main);
+const cssMap = {};
+for (const [g, t] of Object.entries(cssSplit.parts)) {
+  const code = await minCss(t);
+  const file = `s-${g}-${createHash("sha1").update(code).digest("hex").slice(0, 8).toUpperCase()}.css`;
+  writeFileSync(join(OUT, file), code); cssMap[g] = file;
+}
 
 const outs = res.metafile.outputs;
 const name = (p) => basename(p);
@@ -65,6 +75,7 @@ const langJs = JSON.stringify(Object.fromEntries(Object.entries(lang).map(([l, v
 let html = readFileSync(join(SRC, "index.html"), "utf8");
 const swap = (a, b) => { if (!html.includes(a)) throw new Error("index.html : repère introuvable : " + a); html = html.replace(a, b); };
 swap('<link rel="stylesheet" href="css/style.css">', `<link rel="stylesheet" href="${cssName}">`);
+swap('<script type="module" src="js/app.js"></script>', `<script>window.__CSS=${JSON.stringify(cssMap)};</script>\n<script type="module" src="js/app.js"></script>`);
 swap('<script type="module" src="js/app.js"></script>',
   `<script>(function(){var m=${langJs},l=document.documentElement.getAttribute("data-lang")||"it";(m[l]||[]).forEach(function(f){var k=document.createElement("link");k.rel="modulepreload";k.href=f;document.head.appendChild(k);});})();</script>\n`
   + pre + `\n<script type="module" src="${name(entry)}"></script>`);
@@ -91,8 +102,9 @@ for (const f of STATIC) if (existsSync(join(SRC, f))) cpSync(join(SRC, f), join(
 const missing = [];
 for (const k of Object.keys(outs)) if (k.endsWith(".js")) for (const imp of outs[k].imports || []) if (!imp.external && !existsSync(join(SRC, imp.path)) && !existsSync(imp.path)) missing.push(imp.path);
 if (!existsSync(join(OUT, cssName))) missing.push(cssName);
+for (const f of Object.values(cssMap)) if (!existsSync(join(OUT, f))) missing.push(f);
 if (missing.length) { console.error("Fichiers manquants :", missing); process.exit(1); }
 
 const tot = (ks) => [...ks].reduce((n, k) => n + outs[k].bytes, 0);
 const jsKeys = Object.keys(outs).filter((k) => k.endsWith(".js"));
-console.log(`index.html ${statSync(join(OUT, "index.html")).size} | entrée+commun ${tot(new Set([...base, entry]))} | it ${tot(lang.it)} | zh ${tot(lang.zh)} | total js ${tot(jsKeys)} | fichiers ${jsKeys.length} | css ${css.length}`);
+console.log(`index.html ${statSync(join(OUT, "index.html")).size} | entrée+commun ${tot(new Set([...base, entry]))} | it ${tot(lang.it)} | zh ${tot(lang.zh)} | total js ${tot(jsKeys)} | fichiers ${jsKeys.length} | css ${css.length} + ${Object.keys(cssMap).length} fichiers à la demande (${Object.values(cssMap).reduce((n, f) => n + statSync(join(OUT, f)).size, 0)}, ${cssSplit.moved} règles)`);

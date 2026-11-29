@@ -13,6 +13,8 @@ import { levelWantsPinyin } from "../core/pinyin.js";
 import { STORIES } from "../data/stories.js";
 import { wordsHtml } from "../core/words.js";
 import { reportButton, setReportContext } from "../core/report.js";
+import { needCss } from "../core/css.js";
+await needCss("histoires"); // styles propres à ces écrans, chargés avant l'affichage
 
 const MALE = new Set(["王明", "张伟", "老板", "爸爸", "哥哥", "弟弟", "爷爷", "Marco", "Luca", "Paolo", "Giorgio", "Signor Rossi", "Cameriere", "Barista", "Impiegato", "Selezionatore"]);
 const FEMALE = new Set(["Léa", "张伟的妈妈", "小美", "姐姐", "妹妹", "妈妈", "奶奶", "服务员", "Giulia", "Sofia", "Anna", "Dottoressa", "Commessa", "Signora", "Direttrice"]);

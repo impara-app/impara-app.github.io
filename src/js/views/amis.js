@@ -18,6 +18,8 @@ import * as PWA from "../core/pwa.js";
 import * as CG from "../core/challenge-gen.js";
 import * as C from "../core/cosmetics.js";
 import { icon } from "../core/icons.js";
+import { needCss } from "../core/css.js";
+await needCss("amis"); // styles propres à ces écrans, chargés avant l'affichage
 
 /* ------------------------------ Outils ----------------------------- */
 const who = (p) => esc(p?.pseudo || p?.username || "Ami");

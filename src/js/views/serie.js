@@ -9,6 +9,9 @@ import { esc, ring } from "../core/ui.js";
 import { mascot } from "../core/mascot.js";
 import { heatmap, xpCurve } from "./dashboard.js";
 import { recordsCard, momentCard, bindSuivi } from "./suivi.js";
+import { remindHour } from "../core/ideal.js";
+import { needCss } from "../core/css.js";
+await needCss("serie"); // styles propres à ces écrans, chargés avant l'affichage
 
 const DAYS = ["L", "M", "M", "J", "V", "S", "D"];
 
@@ -32,7 +35,7 @@ export function renderSerie(app) {
   const freezes = state.streakFreezes || 0, toFreeze = P.FREEZE_EVERY - (n % P.FREEZE_EVERY);
   const next = P.nextStreakReward(n);
   const prevStep = [...P.STREAK_REWARDS].reverse().find(([d]) => d <= n)?.[0] || 0;
-  const remind = state.settings.remindHour || 20;
+  const remind = remindHour();
 
   app.innerHTML = `
   <a class="back-link" href="#parcours">← Parcours</a>

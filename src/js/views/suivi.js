@@ -9,9 +9,12 @@ import { state, commit } from "../core/storage.js";
 import * as P from "../core/progress.js";
 import { esc, toast, celebrate, emptyState, modal } from "../core/ui.js";
 import { planInfo, targetLevels } from "../core/plan.js";
+import { moment, remindAuto, remindHour, idealHour } from "../core/ideal.js";
 import { perWeekLabel } from "../core/plan-rules.js";
 import { L } from "../core/lang.js";
 import { SKILLS, weekStart, dayKey, minutesOn } from "../core/stats.js";
+import { needCss } from "../core/css.js";
+await needCss("suivi"); // styles propres à ces écrans, chargés avant l'affichage
 
 const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 const DAYS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
@@ -322,19 +325,16 @@ export function timeCard() {
 }
 
 /* ---------------------------- 8. Moment idéal ---------------------------- */
-const SLOTS = [["🌅 Matin", 5, 12, "le matin"], ["☀️ Midi", 12, 14, "à midi"], ["🌤️ Après-midi", 14, 18, "l'après-midi"], ["🌆 Soir", 18, 22, "le soir"], ["🌙 Nuit", 22, 29, "la nuit"]];
 export function momentCard() {
-  const H = state.stats?.h || {};
-  const slot = SLOTS.map(([lab, a, b, when]) => { let ok = 0, t = 0, byH = []; for (let h = a; h < b; h++) { const v = H[h % 24] || [0, 0]; ok += v[0]; t += v[1]; byH.push([h % 24, v[1]]); } return { lab, when, ok, t, acc: t ? ok / t : 0, hour: byH.sort((x, y) => y[1] - x[1])[0][0] }; });
-  const total = slot.reduce((n, s) => n + s.t, 0);
-  const good = slot.filter((s) => s.t >= 15), best = good.sort((a, b) => b.acc - a.acc)[0];
-  const remind = state.settings.remindHour || 20;
+  const { slots, total, best } = moment();
+  const auto = remindAuto(), hour = remindHour();
   return `<section class="card sv-moment">
     <h2 class="h3">🕗 Mon moment idéal</h2>
-    ${total < 30 ? `<p class="small muted">Encore quelques quiz à différents moments de la journée et l'appli vous dira quand vous réussissez le mieux.</p>` : `
-    <ul class="sv-slots">${SLOTS.map(([lab]) => { const s = slot.find((x) => x.lab === lab); return `<li class="${s === best ? "best" : ""}"><span>${lab}</span><span class="sv-sbar"><i style="width:${s.t ? Math.round(s.acc * 100) : 0}%"></i></span><b>${s.t ? Math.round(s.acc * 100) + " %" : "–"}</b><small>${s.t}</small></li>`; }).join("")}</ul>
-    ${best ? `<p class="small">✨ Vous réussissez le mieux <b>${best.when}</b> (${Math.round(best.acc * 100)} % de bonnes réponses), surtout vers ${best.hour} h.</p>
-      ${best.hour !== remind ? `<button type="button" class="btn ghost small" data-remind="${best.hour}">⏰ Régler mon rappel de série à ${best.hour} h</button>` : `<p class="small muted">Votre rappel de série est déjà réglé à ${remind} h 👍</p>`}` : ""}`}
+    ${total < 30 || !best ? `<p class="small muted">Encore quelques quiz à différents moments de la journée et l'appli vous dira quand vous réussissez le mieux.${auto ? " Votre rappel de série s'y calera tout seul." : ""}</p>` : `
+    <ul class="sv-slots">${slots.map((s) => `<li class="${s === best ? "best" : ""}"><span>${s.lab}</span><span class="sv-sbar"><i style="width:${s.t ? Math.round(s.acc * 100) : 0}%"></i></span><b>${s.t ? Math.round(s.acc * 100) + " %" : "–"}</b><small>${s.t}</small></li>`).join("")}</ul>
+    <p class="small">✨ Vous réussissez le mieux <b>${best.when}</b> (${Math.round(best.acc * 100)} % de bonnes réponses), surtout vers ${best.hour} h.</p>
+    ${auto ? `<p class="small muted">⏰ Votre rappel de série suit ce moment : <b>${hour} h</b>.</p>`
+      : `<button type="button" class="btn ghost small" data-remind-auto>⏰ Caler mon rappel sur ce moment (${idealHour()} h)</button>`}`}
   </section>`;
 }
 
@@ -440,9 +440,8 @@ export function bindSuivi(app, rerender) {
     toast("Objectif de la semaine enregistré 🏁", "ok"); rerender();
   }));
   app.querySelector("[data-wgoal-edit]")?.addEventListener("click", () => { commit((s) => { s.weekGoal = { ...s.weekGoal, edit: true }; }); rerender(); });
-  app.querySelector("[data-remind]")?.addEventListener("click", (e) => {
-    const h = +e.currentTarget.dataset.remind;
-    commit((s) => { s.settings.remindHour = h; });
-    toast(`⏰ Rappel de série réglé à ${h} h`, "ok"); rerender();
+  app.querySelector("[data-remind-auto]")?.addEventListener("click", () => {
+    commit((s) => { s.settings.remindAuto = true; });
+    toast(`⏰ Rappel de série calé sur votre moment idéal (${remindHour()} h)`, "ok"); rerender();
   });
 }

@@ -15,6 +15,8 @@ import { wordPool, xpChip } from "./entrainement.js";
 import { PINYIN_MAP as MAP } from "../core/pinyin.js";
 import { startRecorder, analyse, toWav, tonesOf, sandhi } from "../core/pitch.js";
 import { reportButton, setReportContext } from "../core/report.js";
+import { needCss } from "../core/css.js";
+await needCss("oral"); // styles propres à ces écrans, chargés avant l'affichage
 
 const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
 export const canRecognize = () => !!SR;

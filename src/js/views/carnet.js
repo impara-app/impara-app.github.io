@@ -13,6 +13,8 @@ import * as S from "../core/srs.js";
 import * as P from "../core/progress.js";
 import { haptic } from "../core/fx.js";
 import { openWordSheet } from "./word-sheet.js";
+import { needCss } from "../core/css.js";
+await needCss("mots"); // styles propres à ces écrans, chargés avant l'affichage
 
 // État local de la vue (non persisté : simple confort d'affichage)
 const ui = { group: readType("wordGroup", "lesson"), query: "", level: "all", mode: "list", deck: [], pos: 0, flipped: false, cardType: readType("cardType", "hanzi"), study: readType("study", "srs"), dir: readType("cardDir", "target"), deckKey: null, done: 0, pack: "all" };

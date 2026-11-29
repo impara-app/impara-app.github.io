@@ -16,6 +16,8 @@ import { runQuiz, mistakesHtml } from "../core/quiz-engine.js";
 import { esc, shuffle, ring, celebrate, tri, splitDialog } from "../core/ui.js";
 import { L } from "../core/lang.js";
 import { pickSentenceDistractors } from "../core/distract.js";
+import { needCss } from "../core/css.js";
+await needCss("epreuve"); // styles propres à ces écrans, chargés avant l'affichage
 
 const isZh = () => L.label === "Mandarin";
 const CERT = () => (isZh() ? "HSK" : "CELI");

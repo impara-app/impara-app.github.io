@@ -65,6 +65,16 @@ function nowCard(se, next) {
   </section>`;
 }
 
+/** Humeur de la mascotte d'accueil (A5) : ravie si l'objectif du jour est atteint,
+ *  contente si la série est déjà prolongée, pensive le soir si la série est en danger */
+function heroMood() {
+  const lit = state.streak?.last === P.dayKey();
+  if (P.dailyXp() >= (state.profile?.dailyGoal || 50)) return "cheer";
+  if (lit) return "happy";
+  if (P.streakCount() > 0 && new Date().getHours() >= 18) return "think";
+  return "idle";
+}
+
 /** Pastilles : accès rapides (une ligne qui défile sur téléphone) */
 function homeChips(se) {
   const learned = Object.keys(state.lessons).length > 0;
@@ -148,7 +158,7 @@ export function renderParcours(app) {
     <h1 class="sr-only">Parcours · ${esc(L.label)}</h1>
     <div class="home-top">
       <div class="home-greet">
-        <button class="hero-mascot" type="button" aria-label="${mascotName()} : toucher pour une réplique">${mascot("idle", { size: 64 })}</button>
+        <button class="hero-mascot" type="button" aria-label="${mascotName()} : toucher pour une réplique">${mascot(heroMood(), { size: 64 })}</button>
         <p class="greet-txt"><b>${greet}</b><span class="m-line">${streakLine()}</span></p>
       </div>
       ${nowCard(se, next)}

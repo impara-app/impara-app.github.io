@@ -21,6 +21,9 @@ import { CHANGELOG, whenLabel } from "../data/changelog.js";
 import { unseenNews, newsBadge, markNewsSeen } from "../core/news.js";
 import { LEVELS, lvlLabel } from "../data/curriculum.js";
 import * as P from "../core/progress.js";
+import { remindAuto, remindHour, idealHour } from "../core/ideal.js";
+import { needCss } from "../core/css.js";
+await needCss("reglages"); // styles propres à ces écrans, chargés avant l'affichage
 
 const SYNC = {
   off: "Mode local", guest: "Non connecté", syncing: "Synchronisation…", synced: "Synchronisé",
@@ -62,8 +65,11 @@ export function renderReglages(app, sub = "") {
       ${item("reglages-cours", `<span class="flag mini">${flagSVG(code)}</span>`, "Cours", esc(L.label))}
       ${item("reglages-horsligne", "📥", "Hors-ligne", (() => { try { const n = Object.keys(JSON.parse(localStorage.getItem(`offline.${code}`) || "{}")).length; return n ? `${n} palier${n > 1 ? "s" : ""}` : ""; } catch { return ""; } })())}
       ${item("reglages-nouveautes", "📣", "Nouveautés", unseenNews() ? `<span class="st-badge" aria-label="${unseenNews()} nouveautés">${newsBadge()}</span>` : "")}
+      ${action("data-shortcuts", "⌨️", "Raccourcis clavier", "kb-only")}
       <div data-zone="install"></div>`)}
     <p class="st-foot">Impara · italien &amp; mandarin · <a href="sources-impara.zip">code source</a></p>`, false);
+  // Raccourcis clavier (ordinateur) : la même liste que la touche « ? »
+  app.querySelector("[data-shortcuts]")?.addEventListener("click", () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "?", bubbles: true })));
   // Valeur « Activées » / « Désactivées » de la ligne Notifications
   PWA.pushState().then((st) => { const v = app.querySelector("[data-notif-v]"); if (v) v.textContent = st === "on" ? "Activées" : "Désactivées"; });
   // Installer l'application (si possible et pas déjà fait)
@@ -284,6 +290,10 @@ export const NOTIF_KINDS = [
   ["wotd", "✨", "Mot du jour (le matin, vers 9 h)"],
 ];
 const HOURS = [[18, "18 h"], [19, "19 h"], [20, "20 h"], [21, "21 h"], [22, "22 h"]];
+/** Phrase sous l'heure du rappel : à quelle heure il partira vraiment (E4) */
+const remindNote = () => remindAuto()
+  ? (idealHour() != null ? `Automatique : vers ${remindHour()} h, le moment où vous réussissez le mieux.` : `Automatique : 20 h pour l'instant ; l'heure suivra votre moment idéal dès que l'appli le connaîtra.`)
+  : `Le rappel part vers ${remindHour()} h si vous n'avez encore rien fait.`;
 
 async function renderNotifications(app) {
   app.innerHTML = page("Notifications", `<div data-zone="notif"><p class="st-note">…</p></div>`);
@@ -307,7 +317,8 @@ async function renderNotifications(app) {
       : st === "off" ? section("", action("data-push-on", "🔔", "Activer les notifications", "primary"))
       : `${section("Me prévenir pour", NOTIF_KINDS.map(([k, ico, l]) => toggle(`data-n="${k}"`, `${ico} ${l}`, n[k] !== false)).join(""))}
          ${section("Rappel de série", `${toggle("data-remind", "🔥 Me rappeler si je n'ai rien fait", state.settings.streakReminder !== false)}
-           ${block("Heure du rappel", seg("hour", HOURS, state.settings.remindHour || 20))}`)}
+           ${block("Heure du rappel", seg("hour", [["auto", "Auto", "moment idéal"], ...HOURS], remindAuto() ? "auto" : state.settings.remindHour || 20))}
+           <p class="st-note" data-remind-note>${remindNote()}</p>`)}
          ${section("", action("data-push-off", "🔕", "Désactiver sur cet appareil", "danger"))}`);
     const $ = (s) => z.querySelector(s);
     $("[data-install]")?.addEventListener("click", async () => { if (await PWA.promptInstall()) toast("Application installée ✓", "ok"); });
@@ -321,7 +332,9 @@ async function renderNotifications(app) {
     $("[data-remind]")?.addEventListener("change", (e) => commit((s) => { s.settings.streakReminder = e.target.checked; }));
     z.querySelectorAll("[data-hour]").forEach((b) => (b.onclick = () => {
       z.querySelectorAll("[data-hour]").forEach((x) => x.classList.toggle("on", x === b));
-      commit((s) => { s.settings.remindHour = +b.dataset.hour; }); saved();
+      const auto = b.dataset.hour === "auto";
+      commit((s) => { s.settings.remindAuto = auto; if (!auto) s.settings.remindHour = +b.dataset.hour; }); saved();
+      const note = z.querySelector("[data-remind-note]"); if (note) note.textContent = remindNote();
     }));
   };
   await paint();

@@ -11,6 +11,8 @@ import { L } from "../core/lang.js";
 import { getLesson, refLabel } from "../data/curriculum.js";
 import { cardOf, MAX_BOX } from "../core/srs.js";
 import * as S from "./suivi.js";
+import { needCss } from "../core/css.js";
+await needCss("suivi"); // styles propres à ces écrans, chargés avant l'affichage
 
 /* ------------------------- Jours et journal d'XP ------------------------- */
 const dk = (d) => P.dayKey(d);

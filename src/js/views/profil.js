@@ -11,6 +11,8 @@ import * as P from "../core/progress.js";
 import { lvlLabel, LEVELS } from "../data/curriculum.js";
 import qrcode from "qrcode-generator";
 import * as C from "../core/cosmetics.js";
+import { needCss } from "../core/css.js";
+await needCss("profil"); // styles propres à ces écrans, chargés avant l'affichage
 
 
 /* ---------------------------- Profil ------------------------------- */

@@ -14,6 +14,8 @@ import { getLesson, lvlLabel } from "../data/curriculum.js";
 import { levelWantsPinyin } from "../core/pinyin.js";
 import { wordsHtml } from "../core/words.js";
 import { reportButton, setReportContext } from "../core/report.js";
+import { needCss } from "../core/css.js";
+await needCss("histoires"); // styles propres à ces écrans, chargés avant l'affichage
 
 const SOURCES = { it: () => import("../data/dialogues-it.js"), zh: () => import("../data/dialogues-zh.js") };
 const LIST = (await (SOURCES[code] || SOURCES.it)()).default;

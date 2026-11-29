@@ -13,6 +13,8 @@ import { L } from "../core/lang.js";
 import { charReading } from "../core/pinyin.js";
 import { lookup, keysFor } from "../core/words.js";
 import { TENSES, PERSONS, conjugate, parseVerb } from "../core/conjug-it.js";
+import { needCss } from "../core/css.js";
+await needCss("mots"); // styles propres à ces écrans, chargés avant l'affichage
 
 const isZh = () => L.label === "Mandarin";
 const HAN = /[㐀-鿿]/;

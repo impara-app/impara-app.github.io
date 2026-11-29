@@ -6,6 +6,8 @@ import { state } from "../core/storage.js";
 import { L } from "../core/lang.js";
 import { esc, toast, modal } from "../core/ui.js";
 import * as C from "../core/cloud.js";
+import { needCss } from "../core/css.js";
+await needCss("compte"); // styles propres à ces écrans, chargés avant l'affichage
 
 let mode = "login"; // login | signup | forgot
 

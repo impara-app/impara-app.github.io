@@ -14,6 +14,8 @@ import { isConfigured } from "../core/cloud.js";
 import * as So from "../core/social.js";
 import * as C from "../core/cosmetics.js";
 import { icon } from "../core/icons.js";
+import { needCss } from "../core/css.js";
+await needCss("decouvrir"); // styles propres à ces écrans, chargés avant l'affichage
 
 const who = (p) => esc(p?.pseudo || p?.username || "Joueur");
 const av = (p, cls = "") => `<span class="s-avatar ${cls} ${C.frameClass(p?.frame)}"${p?.color ? ` style="background:${esc(p.color)}"` : ""}>${esc(p?.avatar || "👤")}</span>`;

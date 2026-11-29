@@ -17,6 +17,8 @@ import { ALL_LESSONS } from "../data/curriculum.js";
 import { STORIES } from "../data/stories.js";
 import { xpChip } from "./entrainement.js";
 import { reportButton, setReportContext } from "../core/report.js";
+import { needCss } from "../core/css.js";
+await needCss("dictee"); // styles propres à ces écrans, chargés avant l'affichage
 
 const N = 8;
 const PASS = 0.8;

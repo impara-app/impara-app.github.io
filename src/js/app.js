@@ -20,6 +20,8 @@ import { initPwa } from "./core/pwa.js";
 import { initTheme } from "./core/theme.js";
 import { maybeShowStreak } from "./views/streak.js";
 import { initRewardFx, igniteFlame } from "./core/reward-fx.js";
+import { preloadAllCss } from "./core/css.js";
+import { initShortcuts, searchKeys } from "./core/shortcuts.js";
 import { frameClass, takeNewUnlocks } from "./core/cosmetics.js";
 import { hydrateIcons, watchIcons } from "./core/icons.js";
 import { unseenNews, initNews, maybeShowWhatsNew } from "./core/news.js";
@@ -427,7 +429,14 @@ if (state.profile && applyStreakFreeze()) setTimeout(() => { const n = takeFreez
 setInterval(maybeShowStreak, 1500);
 renderHeader();
 initRewardFx();
-route().finally(() => { attemptVT = true; });
+initShortcuts();
+// Le raccourci de recherche, rappelé au survol de la loupe (ordinateur)
+document.getElementById("hdr-search")?.setAttribute("title", `Rechercher un mot, une leçon, une fiche (${searchKeys()})`);
+route().finally(() => {
+  attemptVT = true;
+  // Styles des autres écrans : préchargés quand l'appli est au repos (F3)
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => preloadAllCss(), { timeout: 4000 });
+});
 startTimeTracking();
 // Une fois l'appli affichée, on télécharge discrètement les autres pages
 // (navigation instantanée ensuite, et disponibles hors connexion).

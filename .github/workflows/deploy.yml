@@ -34,11 +34,12 @@ jobs:
       - name: Construction (avec vérification du contenu)
         working-directory: src
         run: node tools/build.mjs --out ../_site
-      - name: Règles du coach et du plan
+      - name: Règles du coach, du plan et du rappel
         working-directory: src
         run: |
           node test/coach.mjs
           node test/plan.mjs
+          node test/ideal.mjs
       - name: Audio, anciennes versions et code source
         run: |
           cp -r audio _site/audio

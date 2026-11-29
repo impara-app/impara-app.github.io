@@ -115,8 +115,30 @@ export const subscribe = (fn) => (listeners.add(fn), () => listeners.delete(fn))
 export function commit(mutator, { touch = true } = {}) {
   mutator(state);
   if (touch) state.updatedAt = Date.now();
-  writeRaw(JSON.stringify(state));
+  scheduleWrite();
   [...listeners].forEach((fn) => fn(state));
+}
+
+/* Écriture regroupée (F4) : l'état (~80 Ko) n'est plus réécrit à chaque action.
+   Les modifications d'une même rafale (réponse + statistiques + série, une carte
+   après l'autre…) partent en une seule écriture, au plus 0,8 s plus tard. Rien
+   n'est perdu : l'écriture part aussi tout de suite quand la page est cachée,
+   fermée ou rechargée (changement de langue, mise à jour). */
+const WRITE_DELAY = 800;
+let writeTimer = 0;
+function scheduleWrite() {
+  if (!writeTimer) writeTimer = setTimeout(flushState, WRITE_DELAY);
+}
+/** Écrit tout de suite ce qui attend (à appeler avant de lire la sauvegarde brute) */
+export function flushState() {
+  if (!writeTimer) return;
+  clearTimeout(writeTimer); writeTimer = 0;
+  writeRaw(JSON.stringify(state));
+}
+if (typeof addEventListener === "function") {
+  addEventListener("pagehide", flushState);
+  addEventListener("beforeunload", flushState);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushState(); });
 }
 
 /** Remplace tout l'état (import d'une sauvegarde / réinitialisation) */
@@ -125,6 +147,7 @@ export function replaceState(next, opts) {
   Object.keys(state).forEach((k) => delete state[k]);
   Object.assign(state, fresh);
   commit(() => {}, opts);
+  flushState(); // import / réinitialisation : enregistré tout de suite
 }
 
 export const exportState = () => JSON.stringify(state, null, 2);

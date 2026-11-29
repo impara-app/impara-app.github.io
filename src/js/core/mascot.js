@@ -79,7 +79,9 @@ function panda(mood) {
  */
 export function mascot(mood = "idle", { size = 96, cls = "", lang = code } = {}) {
   const kind = (MASCOTS[lang] || MASCOTS.it).kind;
-  return `<svg class="mascot m-${mood} ${cls}" width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="${(MASCOTS[lang] || MASCOTS.it).name}">${kind === "panda" ? panda(mood) : fox(mood)}</svg>`;
+  // Chaque mascotte cligne des yeux à son propre rythme (A5)
+  const blink = `--blink:${(4.2 + Math.random() * 2.6).toFixed(1)}s;--blink-d:-${(Math.random() * 6).toFixed(1)}s`;
+  return `<svg class="mascot m-${mood} ${cls}" style="${blink}" width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="${(MASCOTS[lang] || MASCOTS.it).name}">${kind === "panda" ? panda(mood) : fox(mood)}</svg>`;
 }
 
 /* ---------------------------- Répliques ----------------------------- */

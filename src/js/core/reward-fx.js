@@ -10,6 +10,7 @@
    ===================================================================== */
 import { getReduceMotion } from "./theme.js";
 import { hasStreakCelebration } from "./progress.js";
+import { mascot } from "./mascot.js";
 
 const calm = () => getReduceMotion() || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const visible = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
@@ -76,7 +77,24 @@ export function flyXp(from, xp) {
  *  l'en-tête redevient visible (fin de l'exercice, écran de série fermé) ;
  *  si des XP s'envolent vers elle, c'est leur arrivée qui l'allume. */
 let igniteQueued = false;
-function playIgnite() { igniteQueued = false; const el = flame(); if (!calm() && visible(el)) bump(el, "fx-ignite", 1400); }
+function playIgnite() { igniteQueued = false; const el = flame(); if (!calm() && visible(el)) bump(el, "fx-ignite", 1400); cheerMascots(); }
+
+/** Les mascottes visibles se réjouissent un instant (série allumée, record) — A5 */
+export function cheerMascots() {
+  document.querySelectorAll(".hero-mascot, .res-mascot, .sr-mascot").forEach((box) => {
+    const svg = box.querySelector("svg.mascot");
+    if (!svg || !visible(box) || box.dataset.reacting) return;
+    const before = svg.outerHTML, size = +svg.getAttribute("width") || 64;
+    box.dataset.reacting = "1";
+    svg.outerHTML = mascot("cheer", { size });
+    box.classList.add("mascot-react");
+    setTimeout(() => {
+      box.classList.remove("mascot-react");
+      const now = box.querySelector("svg.mascot"); if (now) now.outerHTML = before;
+      delete box.dataset.reacting;
+    }, 2600);
+  });
+}
 export function igniteFlame() {
   igniteQueued = true;
   whenClear(() => setTimeout(() => { if (igniteQueued) playIgnite(); }, 1900));
@@ -108,6 +126,7 @@ export function openChestFx(btn, xp, done) {
 
 /** Étoiles scintillantes autour d'un élément (nouveau record) */
 export function sparkle(el) {
+  cheerMascots();
   if (calm() || !visible(el)) return;
   if (getComputedStyle(el).position === "static") el.style.position = "relative";
   const box = document.createElement("span");

@@ -18,6 +18,7 @@ import { cloudInfo, onCloud, getClient, isConfigured } from "./cloud.js";
 import * as P from "./progress.js";
 import { setSocialStats } from "./cosmetics.js";
 import { lvlLabel, LEVELS } from "../data/curriculum.js";
+import { remindHour } from "./ideal.js";
 
 export const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 
@@ -291,7 +292,7 @@ export function mySummary() {
     lastDay: P.lastActiveDay(), streakRaw: P.unionStreak() || 0,
     tz: (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch { return "UTC"; } })(),
     remind: state.settings.streakReminder !== false,
-    remindHour: state.settings.remindHour || 20,
+    remindHour: remindHour(),   // moment idéal si le rappel est automatique (E4)
     notif: state.settings.notif || {},
     // Mot du jour : les mots des prochains jours, pour la notification du matin (9 h par défaut)
     wotd: wotdList(30), wotdHour: state.settings.wotdHour || 9,

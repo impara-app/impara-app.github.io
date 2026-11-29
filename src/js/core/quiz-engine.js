@@ -512,6 +512,7 @@ export function runQuiz(root, { title, questions, onFinish, onQuit, onAnswer, xp
       </div>
       <footer class="quiz-foot">
         <div class="feedback" role="status" aria-live="polite" hidden></div>
+        <span class="kb-hint" aria-hidden="true"><kbd>1</kbd>–<kbd>4</kbd> pour choisir · <kbd>Entrée</kbd> pour valider</span>
         <button class="btn primary big quiz-action" disabled>Vérifier</button>
       </footer>
     </section>`;

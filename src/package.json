@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "check:content": "node tools/check-content.mjs",
-    "test:rules": "node test/coach.mjs && node test/plan.mjs",
+    "test:rules": "node test/coach.mjs && node test/plan.mjs && node test/ideal.mjs",
     "test:smoke": "node tools/smoke.mjs",
     "test:flows": "node test/flows.js it 390 && node test/flows.js zh 1366",
     "test:a11y": "node test/check.js it light 390 --axe && node test/check.js zh dark 1366 --axe"
@@ -20,8 +20,9 @@
     "qrcode-generator": "^1.4.4"
   },
   "devDependencies": {
+    "axe-core": "4.10.2",
     "esbuild": "^0.28.2",
-    "axe-core": "4.10.2"
+    "postcss": "8.4.49"
   },
   "private": true,
   "type": "module"

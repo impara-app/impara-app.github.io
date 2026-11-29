@@ -60,7 +60,7 @@ self.addEventListener("fetch", (e) => {
 
   // Morceaux de l'application (app-XXXX.js, c-XXXX.js, s-XXXX.css) : leur nom change à chaque
   // version, on peut donc les garder en cache sans risque (disponibles hors ligne). Idem pour les polices.
-  if (url.origin === location.origin && /\/((app|c)-[A-Z0-9]+\.js|s-[A-Z0-9]+\.css|fonts\/[\w.-]+\.woff2)$/.test(url.pathname)) {
+  if (url.origin === location.origin && /\/((app|c)-[A-Z0-9]+\.js|s-(?:[a-z]+-)?[A-Z0-9]+\.css|fonts\/[\w.-]+\.woff2)$/.test(url.pathname)) {
     e.respondWith((async () => {
       const cache = await caches.open(RUNTIME);
       const hit = await cache.match(req);

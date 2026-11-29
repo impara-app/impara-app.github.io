@@ -23,8 +23,8 @@ const routesFor = (lang) => [...ROUTES.common, ...ROUTES[lang]];
 async function browser(name = "chromium") { return ({ chromium, webkit, firefox })[name].launch(); }
 
 /** Nouvelle page prête : langue, thème, taille, état (« adv » = élève avancé, « new » = nouvel utilisateur) */
-async function newPage(b, { lang = "it", scheme = "light", width = 390, height = null, state = "adv", fixedTime = true, motion = "reduce" } = {}) {
-  const ctx = await b.newContext({ viewport: { width, height: height || (width < 500 ? 844 : width < 1000 ? 1180 : 820) }, colorScheme: scheme, reducedMotion: motion, deviceScaleFactor: 1 });
+async function newPage(b, { lang = "it", scheme = "light", width = 390, height = null, state = "adv", fixedTime = true, motion = "reduce", scale = 1 } = {}) {
+  const ctx = await b.newContext({ viewport: { width, height: height || (width < 500 ? 844 : width < 1000 ? 1180 : 820) }, colorScheme: scheme, reducedMotion: motion, deviceScaleFactor: scale });
   const p = await ctx.newPage();
   p.errors = [];
   p.on("pageerror", (e) => p.errors.push("PAGEERR " + e.message));

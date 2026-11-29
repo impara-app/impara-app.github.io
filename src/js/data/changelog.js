@@ -7,6 +7,17 @@
    ===================================================================== */
 export const CHANGELOG = [
   {
+    at: "2026-11-29T02:10", emoji: "⚡", important: true, title: "Plus rapide, un rappel malin et des raccourcis clavier",
+    items: [
+      "L'appli démarre plus vite : chaque écran ne charge que ce dont il a besoin, et votre progression s'enregistre plus légèrement (moins d'usure de la batterie).",
+      "Rappel au bon moment : en mode « Auto », le rappel quotidien arrive à l'heure où vous révisez le plus souvent (Réglages › Notifications ou Suivi).",
+      "Sur ordinateur : ⌘ K ou Ctrl K pour chercher, G puis P, E, S… pour changer d'onglet, et ? pour voir tous les raccourcis.",
+      "Quiz plus confortables sur grand écran : question plus grande, boutons toujours visibles, et les touches 1 à 4 puis Entrée pour répondre.",
+      "Les mascottes clignent des yeux à leur rythme et se réjouissent avec vous quand votre série s'allume ou que vous battez un record.",
+      "Titres et chiffres plus nets, et de belles captures quand vous installez l'appli sur votre téléphone ou votre ordinateur.",
+    ],
+  },
+  {
     at: "2026-11-28T21:20", emoji: "🎯", important: true, title: "Un objectif de niveau, et un meilleur accueil",
     items: [
       "Mon objectif : dans Suivi, choisissez un niveau et une date (« le B1 avant juin »). L'appli calcule le rythme à tenir, vous dit si vous êtes en avance ou en retard, et relève votre objectif du jour si besoin.",

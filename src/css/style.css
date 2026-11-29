@@ -275,11 +275,11 @@ body.focus-mode .topbar, body.focus-mode .tabbar { display: none; }
 #toast-root { position: fixed; left: 50%; transform: translateX(-50%); z-index: var(--z-toast); width: min(calc(100vw - 32px), 440px);
   bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--kb, 0px) + 24px); display: flex; flex-direction: column; gap: 8px; align-items: stretch; pointer-events: none; }
 body.focus-mode #toast-root, body.chat-mode #toast-root { bottom: auto; top: calc(env(safe-area-inset-top) + 64px); }
-html.modal-open #toast-root { bottom: auto; top: calc(env(safe-area-inset-top) + 16px); }
+html.modal-open #toast-root, body:has(.streak-screen, .diploma-screen) #toast-root { bottom: auto; top: calc(env(safe-area-inset-top) + 16px); }
 .toast { display: flex; align-items: center; gap: 10px; padding: 11px 12px 11px 14px; border-radius: var(--r-md); background: var(--ink); color: var(--c-white);
   font-size: var(--fs-sm); font-weight: 700; line-height: 1.35; box-shadow: var(--sh-3); pointer-events: auto; touch-action: pan-y; cursor: default;
   opacity: 0; transform: translateY(12px) scale(.98); transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out); }
-body.focus-mode .toast, body.chat-mode .toast, html.modal-open .toast { transform: translateY(-12px) scale(.98); }
+body.focus-mode .toast, body.chat-mode .toast, html.modal-open .toast, body:has(.streak-screen, .diploma-screen) .toast { transform: translateY(-12px) scale(.98); }
 .toast.show { opacity: 1; transform: none; }
 .toast.drag { transition: none; }
 .toast .t-ico { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .16); font-size: .8rem; font-weight: 900; }
@@ -1658,8 +1658,11 @@ b, strong { font-weight: 800; }
 body.lang-zh .hero em { color: var(--rosso-txt); }
 
 .mascot { display: block; overflow: visible; }
-.mascot .m-eyes { transform-origin: 60px 60px; animation: blink 5s infinite; }
-@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.mascot .m-eyes { transform-origin: 60px 60px; animation: blink var(--blink, 5s) var(--blink-d, 0s) infinite; }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } 97% { transform: scaleY(1); } 98.5% { transform: scaleY(.15); } }
+/* Le regard qui se promène (réflexion) */
+.mascot.m-think .m-eyes circle { animation: glance 4.5s ease-in-out infinite; }
+@keyframes glance { 0%, 40%, 100% { transform: none; } 50%, 85% { transform: translateX(-2.5px); } }
 .mascot.m-happy .m-eyes, .mascot.m-cheer .m-eyes, .mascot.m-sad .m-eyes { animation: none; }
 .mascot.m-cheer .m-paws { animation: wave .6s ease-in-out infinite alternate; transform-origin: 60px 70px; }
 @keyframes wave { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
@@ -3686,3 +3689,53 @@ html.dark .sv-plan .pl-status.warn { color: #f5c451; }
 .sv-plan .pl-facts { margin: var(--sp-3) 0 0; padding-left: 18px; display: grid; gap: 4px; line-height: 1.45; }
 .sv-plan .pl-adapt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-top: var(--sp-3); padding: 10px 12px; border-radius: var(--r-md); border: 1px dashed color-mix(in srgb, var(--verde) 45%, var(--line)); font-size: var(--fs-sm); }
 .sv-plan .pl-drop { display: block; margin-top: var(--sp-3); color: var(--muted); font-weight: 650; }
+
+/* =====================================================================
+   A4. Typographie : titres équilibrés, paragraphes sans mot orphelin,
+   chiffres de largeur fixe partout où des nombres changent ou s'alignent
+   (Nunito, déjà hébergée et variable jusqu'au 1000, sert aussi pour les
+   grands titres : pas de seconde police à télécharger)
+   ===================================================================== */
+h1, h2, h3, .h3, .eb-title, .ob-form-title { text-wrap: balance; }
+p, li, .lead, .eb-text, .coach-t { text-wrap: pretty; }
+h1 { letter-spacing: -.02em; }
+.stat b, .rt b, .ring-label, #hdr-streak, .streak-pill b, .lb-pct, .pc-top span, .ss-num, .quiz-count, .ob-count,
+.sd-goal b, .sv-wg-big b, .sv-rc b, .pl-facts b, .hc-t small, .chip, .timer-pill, .rx-n, [data-count], .err-badge, .lu-num,
+.xp-tag, .fx-xp-tag, .res-tiles b, .dash-main h3, .goal h3, .quests li small, .ch-row .ch-score { font-variant-numeric: tabular-nums; }
+
+/* =====================================================================
+   D5. Quiz plein écran sur ordinateur : la question au centre, en plus
+   grand, la barre de réponse en bas sur toute la largeur, les touches
+   rappelées (1 à 4 pour choisir, Entrée pour valider)
+   ===================================================================== */
+.kb-hint { display: none; }
+@media (min-width: 1024px) and (min-height: 640px) {
+  .quiz { max-width: 820px; min-height: calc(100vh - 56px); padding-bottom: 120px; }
+  .quiz-card { display: flex; flex-direction: column; justify-content: center; padding-bottom: 4vh; }
+  .quiz-card .q-text { font-size: clamp(1.6rem, 1.1rem + 1vw, 2.1rem); line-height: 1.25; margin-bottom: var(--sp-6); }
+  .quiz-card .q-label { font-size: var(--fs-sm); }
+  .q-area .option { padding: 18px 20px; font-size: var(--fs-lg); }
+  .q-area .option kbd { width: 30px; height: 30px; font-size: .85rem; }
+  .quiz-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-header); margin: 0;
+    padding: 20px max(24px, calc((100% - 820px) / 2)); border-top-width: 2px; }
+  .quiz-foot .btn { min-width: 220px; }
+}
+@media (min-width: 1024px) and (min-height: 640px) and (hover: hover) and (pointer: fine) {
+  .quiz-foot .kb-hint { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: var(--muted); font-size: var(--fs-sm); font-weight: 650; }
+  .quiz-foot .feedback:not([hidden]) ~ .kb-hint { display: none; }
+  .kb-hint kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border: 1.5px solid var(--line); border-bottom-width: 3px; border-radius: var(--r-xs); background: var(--card); font: 800 .72rem var(--font); color: var(--ink-2); }
+  .quiz-foot .kb-hint + .btn { margin-left: var(--sp-4); }
+}
+/* D4. Raccourcis clavier : liste (touche « ? ») ; l'entrée des réglages n'apparaît qu'avec un clavier et une souris */
+.kb-list { margin: 0; display: grid; gap: 2px; }
+.kb-list > div { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: 10px 4px; border-bottom: 1px solid var(--line); }
+.kb-list > div:last-child { border-bottom: 0; }
+.kb-list dt { flex: none; color: var(--muted); font-size: var(--fs-sm); }
+.kb-list dd { margin: 0; text-align: right; font-weight: 650; }
+.kb-list kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border: 1.5px solid var(--line); border-bottom-width: 3px; border-radius: var(--r-xs); background: var(--card); font: 800 .75rem var(--font); color: var(--ink-2); }
+.st-item.kb-only { display: none; }
+@media (hover: hover) and (pointer: fine) { .st-item.kb-only { display: flex; } }
+
+/* A5. Mascotte qui réagit (série allumée, record) : un bond et un grand sourire */
+.mascot-react .mascot { animation: hop .6s cubic-bezier(.3, 1.8, .5, 1) 2; }
+@media (prefers-reduced-motion: reduce) { .mascot-react .mascot, .mascot .m-eyes, .mascot.m-think .m-eyes circle { animation: none; } }
